@@ -13,6 +13,7 @@
     "promo_start",
     "click_official_site",
     "click_booking",
+    "click_line",
     "spot_action",
     "spot_view",
   ]);
@@ -99,6 +100,7 @@
       errorTitle: "スポットデータを読み込めませんでした",
       errorDesc: "通信状況を確認して、もう一度お試しください。",
       retryLoad: "再読み込み",
+      footerLineBtn: "はむ家 公式LINE ↗",
       footerNote: "台南ゲストハウス はむ家（Hamuya / 哈木家）ローカルガイド v1.1",
       scrollToTop: "トップへ戻る",
       authTitle: "はむ家 宿泊ゲスト専用ガイド",
@@ -168,6 +170,7 @@
       errorTitle: "無法載入地點資料",
       errorDesc: "請確認網路連線後再試一次。",
       retryLoad: "重新載入",
+      footerLineBtn: "哈木家 官方 LINE ↗",
       footerNote: "台南旅宿 哈木家（Hamuya / はむ家）在地指南 v1.1",
       scrollToTop: "回到頂部",
       authTitle: "哈木家 住客專屬指南",
@@ -241,6 +244,7 @@
       errorTitle: "Could not load spots",
       errorDesc: "Please check your connection and try again.",
       retryLoad: "Retry",
+      footerLineBtn: "Hamuya Official LINE ↗",
       footerNote: "Hamuya Guesthouse (はむ家 / 哈木家) Tainan Local Guide v1.1",
       scrollToTop: "Back to top",
       authTitle: "Hamuya Guests Only",
@@ -314,6 +318,7 @@
       errorTitle: "스팟 데이터를 불러오지 못했어요",
       errorDesc: "네트워크 연결을 확인한 뒤 다시 시도해 주세요.",
       retryLoad: "다시 불러오기",
+      footerLineBtn: "하무야 공식 LINE ↗",
       footerNote: "타이난 게스트하우스 하무야(Hamuya / はむ家 / 哈木家) 로컬 가이드 v1.1",
       scrollToTop: "맨 위로",
       authTitle: "하무야 투숙객 전용 가이드",
@@ -390,6 +395,8 @@
     errorTitle: document.getElementById("error-title"),
     errorDesc: document.getElementById("error-desc"),
     retryLoadBtn: document.getElementById("retry-load-btn"),
+    footerLineBtn: document.getElementById("footer-line-btn"),
+    footerLineLabel: document.getElementById("footer-line-label"),
     footerNote: document.getElementById("footer-note"),
     pointModal: document.getElementById("point-modal"),
     pointModalBadge: document.getElementById("point-modal-badge"),
@@ -1205,6 +1212,9 @@
     if (dom.scrollToTopBtn) {
       dom.scrollToTopBtn.setAttribute("aria-label", t.scrollToTop);
     }
+    if (dom.footerLineLabel) {
+      dom.footerLineLabel.textContent = t.footerLineBtn;
+    }
     dom.footerNote.textContent = t.footerNote;
 
     // Language buttons
@@ -1416,6 +1426,16 @@
       dom.authBookingBtn.addEventListener("click", () => {
         trackEvent("click_booking", {
           source_screen: state.promoExpired ? "promo_expired" : "auth_gate",
+          auth_type: state.authType || "none",
+          lang: state.lang,
+        });
+      });
+    }
+
+    if (dom.footerLineBtn) {
+      dom.footerLineBtn.addEventListener("click", () => {
+        trackEvent("click_line", {
+          source_screen: "footer",
           auth_type: state.authType || "none",
           lang: state.lang,
         });
