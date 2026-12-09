@@ -15,6 +15,7 @@
     "click_booking",
     "click_line",
     "map_view",
+    "spot_view_on_map",
     "spot_action",
     "spot_view",
   ]);
@@ -94,6 +95,7 @@
       pointModalBadge: "お店の人に見せてください",
       pointModalClose: "閉じる",
       openMaps: "Googleマップで行く",
+      viewOnMap: "地図で見る",
       readBlog: "ブログ記事を読む",
       watchYoutube: "YouTubeで見る",
       emptyTitle: "条件に合うスポットが見つかりませんでした",
@@ -176,6 +178,7 @@
       resetInline: "清除篩選",
       ownerNoteLabel: "哈木家私房筆記",
       openMaps: "開啟 Google 地圖",
+      viewOnMap: "在地圖上查看",
       readBlog: "閱讀部落格介紹",
       watchYoutube: "看 YouTube 影片",
       emptyTitle: "找不到符合條件的地點",
@@ -262,6 +265,7 @@
       pointModalBadge: "Show this screen to staff",
       pointModalClose: "Close",
       openMaps: "Open in Google Maps",
+      viewOnMap: "View on Map",
       readBlog: "Read Blog Post",
       watchYoutube: "Watch on YouTube",
       emptyTitle: "No spots match your filters",
@@ -348,6 +352,7 @@
       pointModalBadge: "가게 직원에게 보여주세요",
       pointModalClose: "닫기",
       openMaps: "Google 지도에서 보기",
+      viewOnMap: "지도에서 보기",
       readBlog: "블로그 글 보기",
       watchYoutube: "YouTube로 보기",
       emptyTitle: "조건에 맞는 스팟을 찾지 못했어요",
@@ -408,6 +413,8 @@
   let spotMarkersLayer = null;
   let homeMarker = null;
   let highlightTimer = null;
+  let spotMarkersById = new Map();
+  let pendingMapFocusSpotId = null;
 
   const searchIndexCache = new WeakMap();
   const viewedSpotsInSession = loadViewedSpotsSet();
@@ -1171,6 +1178,28 @@
       ? spot.blog_url[dataKey].trim()
       : "";
 
+    const subActions = document.createElement("div");
+    subActions.className = "spot-actions-sub";
+
+    if (hasValidCoords(spot)) {
+      const viewOnMapBtn = document.createElement("button");
+      viewOnMapBtn.type = "button";
+      viewOnMapBtn.className = "btn btn-map";
+      viewOnMapBtn.addEventListener("click", (event) => {
+        event.stopPropagation();
+        focusSpotOnMap(spot);
+      });
+      const pinIcon = document.createElement("span");
+      pinIcon.className = "btn-emoji";
+      pinIcon.setAttribute("aria-hidden", "true");
+      pinIcon.textContent = "📍";
+      const mapBtnText = document.createElement("span");
+      mapBtnText.textContent = t.viewOnMap;
+      viewOnMapBtn.appendChild(pinIcon);
+      viewOnMapBtn.appendChild(mapBtnText);
+      subActions.appendChild(viewOnMapBtn);
+    }
+
     if (isSafeExternalUrl(youtubeUrl)) {
       const youtubeLink = document.createElement("a");
       youtubeLink.className = "btn btn-youtube";
@@ -1182,7 +1211,7 @@
       const youtubeText = document.createElement("span");
       youtubeText.textContent = t.watchYoutube;
       youtubeLink.appendChild(youtubeText);
-      actions.appendChild(youtubeLink);
+      subActions.appendChild(youtubeLink);
     } else if (isSafeExternalUrl(blogUrl)) {
       const blogLink = document.createElement("a");
       blogLink.className = "btn btn-secondary";
@@ -1196,7 +1225,11 @@
       const blogText = document.createElement("span");
       blogText.textContent = t.readBlog;
       blogLink.appendChild(blogText);
-      actions.appendChild(blogLink);
+      subActions.appendChild(blogLink);
+    }
+
+    if (subActions.childNodes.length > 0) {
+      actions.appendChild(subActions);
     }
 
     if (actions.childNodes.length > 0) {
@@ -1294,6 +1327,23 @@
       iconAnchor: [13, 26],
       popupAnchor: [0, -24],
     });
+  }
+
+  function focusSpotOnMap(spot) {
+    if (!hasValidCoords(spot)) return;
+    if (state.modalSpotId) {
+      closePointModal();
+    }
+    trackEvent("spot_view_on_map", {
+      spot_id: spot.id,
+      spot_name: (spot.name && spot.name.ja) || spot.id,
+      category: spot.category || "",
+      auth_type: state.authType || "none",
+      lang: state.lang,
+    });
+    pendingMapFocusSpotId = spot.id;
+    state.viewMode = "map";
+    render();
   }
 
   function jumpToSpotCard(spot) {
@@ -1449,6 +1499,7 @@
     }
 
     spotMarkersLayer.clearLayers();
+    spotMarkersById = new Map();
     const mappedSpots = filtered.filter(hasValidCoords);
     const boundsPoints = [[HAMUYA_COORDS.lat, HAMUYA_COORDS.lng]];
 
@@ -1461,6 +1512,7 @@
       marker.bindPopup(() => createMapPopupContent(spot), { maxWidth: 260 });
       marker.on("popupopen", () => trackSpotView(spot));
       spotMarkersLayer.addLayer(marker);
+      spotMarkersById.set(spot.id, { marker, spot });
       boundsPoints.push([spot.lat, spot.lng]);
     });
 
@@ -1476,10 +1528,20 @@
       }
     }
 
+    const focusId = pendingMapFocusSpotId;
+    pendingMapFocusSpotId = null;
+
     window.requestAnimationFrame(() => {
       if (!mapInstance) return;
       mapInstance.invalidateSize();
-      if (mappedSpots.length > 0) {
+      if (focusId && spotMarkersById.has(focusId)) {
+        const target = spotMarkersById.get(focusId);
+        if (dom.mapSection) {
+          dom.mapSection.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+        mapInstance.setView([target.spot.lat, target.spot.lng], 17, { animate: true });
+        target.marker.openPopup();
+      } else if (mappedSpots.length > 0) {
         mapInstance.fitBounds(window.L.latLngBounds(boundsPoints), {
           padding: [34, 34],
           maxZoom: 16,
