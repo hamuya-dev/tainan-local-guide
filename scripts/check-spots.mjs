@@ -238,6 +238,15 @@ function main() {
       }
     }
 
+    // lat / lng (optional numeric coordinate pair)
+    if (spot.lat !== undefined || spot.lng !== undefined) {
+      const validLat = typeof spot.lat === "number" && Number.isFinite(spot.lat) && spot.lat >= -90 && spot.lat <= 90;
+      const validLng = typeof spot.lng === "number" && Number.isFinite(spot.lng) && spot.lng >= -180 && spot.lng <= 180;
+      if (!validLat || !validLng) {
+        errors.push(`${label}: "lat" and "lng" must both be valid finite numbers (got lat=${JSON.stringify(spot.lat)}, lng=${JSON.stringify(spot.lng)}).`);
+      }
+    }
+
     // is_active
     if (typeof spot.is_active !== "boolean") {
       errors.push(`${label}: "is_active" must be a boolean (true or false).`);
@@ -258,8 +267,9 @@ function main() {
   const pickCount = spots.filter((s) => s.hamu_pick === true).length;
   const youtubeCount = spots.filter((s) => typeof s.youtube_url === "string" && s.youtube_url.trim() !== "").length;
   const imageCount = spots.filter((s) => typeof s.image === "string" && s.image.trim() !== "").length;
+  const coordsCount = spots.filter((s) => typeof s.lat === "number" && Number.isFinite(s.lat) && typeof s.lng === "number" && Number.isFinite(s.lng)).length;
   console.log(
-    `✅ data/spots.json passed all checks! (${spots.length} spots total, ${activeCount} active, ${walkCount} with walk_minutes, ${taggedCount} with tags, ${pickCount} hamu_pick, ${youtubeCount} youtube_url, ${imageCount} images)`
+    `✅ data/spots.json passed all checks! (${spots.length} spots total, ${activeCount} active, ${walkCount} with walk_minutes, ${taggedCount} with tags, ${pickCount} hamu_pick, ${youtubeCount} youtube_url, ${imageCount} images, ${coordsCount} with lat/lng)`
   );
 }
 

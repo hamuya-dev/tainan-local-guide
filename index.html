@@ -18,6 +18,7 @@
   <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
   <link rel="apple-touch-icon" sizes="192x192" href="./icons/icon-192.png">
 
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
   <link rel="stylesheet" href="./styles.css">
 
   <!-- Google tag (gtag.js) -->
@@ -135,14 +136,37 @@
       </div>
 
       <div class="results-bar">
-        <p id="results-count" class="results-count" aria-live="polite"></p>
-        <button type="button" id="reset-filters-inline" class="reset-inline-btn" hidden></button>
+        <div class="results-meta">
+          <p id="results-count" class="results-count" aria-live="polite"></p>
+          <button type="button" id="reset-filters-inline" class="reset-inline-btn" hidden></button>
+        </div>
+        <div class="view-switcher" role="tablist" aria-label="Display mode">
+          <button type="button" class="view-btn" data-view="list" role="tab" aria-selected="true">
+            <span aria-hidden="true">☰</span>
+            <span id="view-label-list">リスト</span>
+          </button>
+          <button type="button" class="view-btn" data-view="map" role="tab" aria-selected="false">
+            <span aria-hidden="true">🗺️</span>
+            <span id="view-label-map">マップ</span>
+          </button>
+        </div>
       </div>
     </section>
 
-    <!-- Spot Cards List -->
+    <!-- Spot Cards List & Interactive Map -->
     <main class="main-content">
       <p id="hours-notice" class="hours-notice"></p>
+
+      <section id="map-section" class="map-section" aria-label="Map view" hidden>
+        <div id="spots-map" class="spots-map"></div>
+        <div class="map-legend" aria-hidden="true">
+          <span class="map-legend-item"><span class="legend-dot legend-home">🏠</span><span id="legend-home-label">はむ家</span></span>
+          <span class="map-legend-item"><span class="legend-dot legend-pick">★</span><span id="legend-pick-label">はむ家推し</span></span>
+          <span class="map-legend-item"><span class="legend-dot legend-spot"></span><span id="legend-spot-label">スポット</span></span>
+        </div>
+        <p id="map-status" class="map-status" hidden></p>
+      </section>
+
       <div id="spots-container" class="spots-list" aria-live="polite"></div>
 
       <!-- Empty State -->
@@ -212,6 +236,7 @@
     </div>
   </div>
 
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin="" defer></script>
   <script src="./app.js" defer></script>
 </body>
 </html>

@@ -14,9 +14,11 @@
     "click_official_site",
     "click_booking",
     "click_line",
+    "map_view",
     "spot_action",
     "spot_view",
   ]);
+  const HAMUYA_COORDS = { lat: 22.995461, lng: 120.204605 };
   const AUTH_TTL_MS = 72 * 60 * 60 * 1000; // 72 hours (3 days)
   const GUEST_PARAM_KEY = "guest";
   const GUEST_PARAM_VALUE = "hamuya";
@@ -103,6 +105,18 @@
       footerLineBtn: "はむ家 公式LINE ↗",
       footerNote: "台南ゲストハウス はむ家（Hamuya / 哈木家）ローカルガイド v1.1",
       scrollToTop: "トップへ戻る",
+      viewList: "リスト",
+      viewMap: "マップ",
+      legendHome: "はむ家",
+      legendPick: "はむ家推し",
+      legendSpot: "スポット",
+      mapPopupDetails: "詳細を見る",
+      mapPopupMaps: "Googleマップで開く ↗",
+      mapHomeTitle: "台南ゲストハウス はむ家",
+      mapHomeDesc: "中西區忠義路二段158巷20弄39號",
+      mapNoCoords: "現在絞り込み中のスポットには位置情報（緯度・経度）がまだ登録されていません。座標が登録され次第ここにピンが表示されます。",
+      mapPartialCoords: (shown, total) => `${total}件中 ${shown}件を地図に表示中（位置情報登録済みのスポット）`,
+      mapUnavailable: "地図を読み込めませんでした。通信状況をご確認のうえ、リスト表示をご利用ください。",
       authTitle: "はむ家 宿泊ゲスト専用ガイド",
       authDesc: "はむ家にご宿泊のゲスト専用ページです。館内に掲示されているQRコードをスキャンしてご利用ください。",
       authPromoExpiredTitle: "72時間のお試し期間が終了しました。",
@@ -173,6 +187,18 @@
       footerLineBtn: "哈木家 官方 LINE ↗",
       footerNote: "台南旅宿 哈木家（Hamuya / はむ家）在地指南 v1.1",
       scrollToTop: "回到頂部",
+      viewList: "列表",
+      viewMap: "地圖",
+      legendHome: "哈木家",
+      legendPick: "哈木家精選",
+      legendSpot: "推薦地點",
+      mapPopupDetails: "查看詳情",
+      mapPopupMaps: "在 Google 地圖開啟 ↗",
+      mapHomeTitle: "台南民宿 哈木家",
+      mapHomeDesc: "中西區忠義路二段158巷20弄39號",
+      mapNoCoords: "目前篩選的地點尚未登錄經緯度座標，待補上座標後即可在此顯示圖釘。",
+      mapPartialCoords: (shown, total) => `共 ${total} 個地點中已於地圖顯示 ${shown} 個（已登錄座標）`,
+      mapUnavailable: "無法載入地圖，請確認網路連線或改用列表模式瀏覽。",
       authTitle: "哈木家 住客專屬指南",
       authDesc: "此頁面為哈木家住客專屬指南。請掃描館內張貼的 QR Code 即可開啟使用。",
       authPromoExpiredTitle: "72小時體驗時間已結束。",
@@ -247,6 +273,18 @@
       footerLineBtn: "Hamuya Official LINE ↗",
       footerNote: "Hamuya Guesthouse (はむ家 / 哈木家) Tainan Local Guide v1.1",
       scrollToTop: "Back to top",
+      viewList: "List",
+      viewMap: "Map",
+      legendHome: "Hamuya",
+      legendPick: "Hamuya Pick",
+      legendSpot: "Spot",
+      mapPopupDetails: "View Details",
+      mapPopupMaps: "Open in Google Maps ↗",
+      mapHomeTitle: "Hamuya Guesthouse",
+      mapHomeDesc: "No. 39, Alley 20, Lane 158, Sec. 2, Zhongyi Rd.",
+      mapNoCoords: "Coordinates (lat/lng) are not yet registered for the matching spots. Pins will appear here as coordinates are added.",
+      mapPartialCoords: (shown, total) => `Showing ${shown} of ${total} matching spots on the map`,
+      mapUnavailable: "Could not load the map. Please check your connection or switch to List view.",
       authTitle: "Hamuya Guests Only",
       authDesc: "This guide is exclusively for Hamuya Guesthouse guests. Please scan the QR code posted inside the guesthouse to unlock.",
       authPromoExpiredTitle: "Your 72-Hour Free Trial Has Ended.",
@@ -321,6 +359,18 @@
       footerLineBtn: "하무야 공식 LINE ↗",
       footerNote: "타이난 게스트하우스 하무야(Hamuya / はむ家 / 哈木家) 로컬 가이드 v1.1",
       scrollToTop: "맨 위로",
+      viewList: "목록",
+      viewMap: "지도",
+      legendHome: "하무야",
+      legendPick: "하무야 추천",
+      legendSpot: "스팟",
+      mapPopupDetails: "자세히 보기",
+      mapPopupMaps: "Google 지도에서 열기 ↗",
+      mapHomeTitle: "타이난 게스트하우스 하무야",
+      mapHomeDesc: "중서구 충이로 2단 158항 20농 39호",
+      mapNoCoords: "현재 필터에 해당하는 스팟의 위치 좌표(위도·경도)가 아직 등록되지 않았습니다. 좌표가 추가되면 지도에 핀이 표시됩니다.",
+      mapPartialCoords: (shown, total) => `총 ${total}곳 중 위치 정보가 등록된 ${shown}곳을 지도에 표시 중`,
+      mapUnavailable: "지도를 불러올 수 없습니다. 네트워크 상태를 확인하거나 목록 보기를 이용해 주세요.",
       authTitle: "하무야 투숙객 전용 가이드",
       authDesc: "하무야 투숙객 전용 안내 페이지입니다. 숙소 내부에 게시된 QR 코드를 스캔하여 이용해 주세요.",
       authPromoExpiredTitle: "72시간 무료 체험 기간이 종료되었습니다.",
@@ -351,7 +401,13 @@
       pickOnly: false,
     },
     modalSpotId: null,
+    viewMode: "list",
   };
+
+  let mapInstance = null;
+  let spotMarkersLayer = null;
+  let homeMarker = null;
+  let highlightTimer = null;
 
   const searchIndexCache = new WeakMap();
   const viewedSpotsInSession = loadViewedSpotsSet();
@@ -385,6 +441,15 @@
     filterPick: document.getElementById("filter-pick"),
     resultsCount: document.getElementById("results-count"),
     resetInline: document.getElementById("reset-filters-inline"),
+    viewButtons: Array.from(document.querySelectorAll(".view-btn")),
+    viewLabelList: document.getElementById("view-label-list"),
+    viewLabelMap: document.getElementById("view-label-map"),
+    mapSection: document.getElementById("map-section"),
+    spotsMap: document.getElementById("spots-map"),
+    legendHomeLabel: document.getElementById("legend-home-label"),
+    legendPickLabel: document.getElementById("legend-pick-label"),
+    legendSpotLabel: document.getElementById("legend-spot-label"),
+    mapStatus: document.getElementById("map-status"),
     hoursNotice: document.getElementById("hours-notice"),
     spotsContainer: document.getElementById("spots-container"),
     emptyState: document.getElementById("empty-state"),
@@ -911,6 +976,9 @@
 
     const card = document.createElement("article");
     card.className = "spot-card";
+    if (spot.id) {
+      card.dataset.spotId = spot.id;
+    }
 
     // Meta badges: hamu_pick, distance / walk_minutes, category, time slots
     const meta = document.createElement("div");
@@ -1190,6 +1258,255 @@
     render();
   }
 
+  function hasValidCoords(spot) {
+    return (
+      spot &&
+      typeof spot.lat === "number" &&
+      Number.isFinite(spot.lat) &&
+      typeof spot.lng === "number" &&
+      Number.isFinite(spot.lng)
+    );
+  }
+
+  function createPinIcon(kind) {
+    if (kind === "home") {
+      return window.L.divIcon({
+        className: "custom-map-pin",
+        html: '<div class="pin-marker-home" aria-hidden="true">🏠</div>',
+        iconSize: [32, 32],
+        iconAnchor: [16, 16],
+        popupAnchor: [0, -16],
+      });
+    }
+    if (kind === "pick") {
+      return window.L.divIcon({
+        className: "custom-map-pin",
+        html: '<div class="pin-marker pin-marker-pick" aria-hidden="true"><span>★</span></div>',
+        iconSize: [30, 30],
+        iconAnchor: [15, 30],
+        popupAnchor: [0, -28],
+      });
+    }
+    return window.L.divIcon({
+      className: "custom-map-pin",
+      html: '<div class="pin-marker pin-marker-spot" aria-hidden="true"></div>',
+      iconSize: [26, 26],
+      iconAnchor: [13, 26],
+      popupAnchor: [0, -24],
+    });
+  }
+
+  function jumpToSpotCard(spot) {
+    if (!spot || !spot.id) return;
+    trackSpotView(spot);
+    state.viewMode = "list";
+    render();
+    window.requestAnimationFrame(() => {
+      const targetCard = Array.from(dom.spotsContainer.children).find(
+        (el) => el.dataset && el.dataset.spotId === spot.id
+      );
+      if (!targetCard) return;
+      targetCard.scrollIntoView({ behavior: "smooth", block: "center" });
+      targetCard.classList.add("is-highlighted");
+      if (highlightTimer) window.clearTimeout(highlightTimer);
+      highlightTimer = window.setTimeout(() => {
+        targetCard.classList.remove("is-highlighted");
+      }, 2200);
+    });
+  }
+
+  function createMapPopupContent(spot) {
+    const t = I18N[state.lang];
+    const localName = (spot.name && spot.name.zh ? spot.name.zh : "").trim();
+    const translatedName = getLocalizedField(spot.name, state.lang);
+    const noteText = getLocalizedField(spot.owner_note, state.lang);
+
+    const wrap = document.createElement("div");
+    wrap.className = "map-popup";
+
+    const imagePath = typeof spot.image === "string" ? spot.image.trim() : "";
+    if (/^images\/spots\/[a-z0-9._-]+\.(?:webp|jpg|jpeg|png)$/i.test(imagePath)) {
+      const photoWrap = document.createElement("div");
+      photoWrap.className = "map-popup-photo-wrap";
+      const img = document.createElement("img");
+      img.className = "map-popup-photo";
+      img.src = `./${imagePath}`;
+      img.alt = translatedName || localName;
+      img.loading = "lazy";
+      img.decoding = "async";
+      img.addEventListener("error", () => {
+        photoWrap.style.display = "none";
+      });
+      photoWrap.appendChild(img);
+      wrap.appendChild(photoWrap);
+    }
+
+    if (spot.hamu_pick === true) {
+      const badge = document.createElement("span");
+      badge.className = "map-popup-pick";
+      badge.textContent = t.hamuPickBadge;
+      wrap.appendChild(badge);
+    }
+
+    const titleEl = document.createElement("h3");
+    titleEl.className = "map-popup-title";
+    titleEl.textContent = translatedName || localName;
+    wrap.appendChild(titleEl);
+
+    if (localName && translatedName && localName !== translatedName) {
+      const subEl = document.createElement("p");
+      subEl.className = "map-popup-sub";
+      subEl.setAttribute("lang", "zh-Hant");
+      subEl.textContent = localName;
+      wrap.appendChild(subEl);
+    }
+
+    if (noteText) {
+      const descEl = document.createElement("p");
+      descEl.className = "map-popup-desc";
+      descEl.textContent = noteText;
+      wrap.appendChild(descEl);
+    }
+
+    const actions = document.createElement("div");
+    actions.className = "map-popup-actions";
+
+    const detailBtn = document.createElement("button");
+    detailBtn.type = "button";
+    detailBtn.className = "map-popup-btn map-popup-btn-detail";
+    detailBtn.textContent = t.mapPopupDetails;
+    detailBtn.addEventListener("click", () => jumpToSpotCard(spot));
+    actions.appendChild(detailBtn);
+
+    if (isSafeExternalUrl(spot.google_maps_url)) {
+      const mapsLink = document.createElement("a");
+      mapsLink.className = "map-popup-btn map-popup-btn-maps";
+      mapsLink.href = spot.google_maps_url.trim();
+      mapsLink.target = "_blank";
+      mapsLink.rel = "noopener noreferrer";
+      mapsLink.textContent = t.mapPopupMaps;
+      mapsLink.addEventListener("click", () => trackSpotAction(spot, "map"));
+      actions.appendChild(mapsLink);
+    }
+
+    wrap.appendChild(actions);
+    return wrap;
+  }
+
+  function ensureMapInitialized() {
+    if (mapInstance) return true;
+    if (!dom.spotsMap || typeof window.L === "undefined") return false;
+
+    mapInstance = window.L.map(dom.spotsMap, {
+      center: [HAMUYA_COORDS.lat, HAMUYA_COORDS.lng],
+      zoom: 15,
+      scrollWheelZoom: true,
+      tap: true,
+    });
+
+    window.L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png", {
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions" target="_blank" rel="noopener noreferrer">CARTO</a>',
+      subdomains: "abcd",
+      maxZoom: 19,
+    }).addTo(mapInstance);
+
+    spotMarkersLayer = window.L.layerGroup().addTo(mapInstance);
+
+    homeMarker = window.L.marker([HAMUYA_COORDS.lat, HAMUYA_COORDS.lng], {
+      icon: createPinIcon("home"),
+      zIndexOffset: 500,
+    }).addTo(mapInstance);
+
+    return true;
+  }
+
+  function renderMapView(filtered) {
+    const t = I18N[state.lang];
+    if (dom.legendHomeLabel) dom.legendHomeLabel.textContent = t.legendHome;
+    if (dom.legendPickLabel) dom.legendPickLabel.textContent = t.legendPick;
+    if (dom.legendSpotLabel) dom.legendSpotLabel.textContent = t.legendSpot;
+
+    if (!ensureMapInitialized()) {
+      if (dom.mapStatus) {
+        dom.mapStatus.textContent = t.mapUnavailable;
+        dom.mapStatus.hidden = false;
+      }
+      return;
+    }
+
+    // Update localized home marker popup
+    if (homeMarker) {
+      const homeWrap = document.createElement("div");
+      homeWrap.className = "map-popup";
+      const hTitle = document.createElement("h3");
+      hTitle.className = "map-popup-title";
+      hTitle.textContent = `🏠 ${t.mapHomeTitle}`;
+      const hDesc = document.createElement("p");
+      hDesc.className = "map-popup-desc";
+      hDesc.textContent = t.mapHomeDesc;
+      homeWrap.appendChild(hTitle);
+      homeWrap.appendChild(hDesc);
+      homeMarker.bindPopup(homeWrap);
+    }
+
+    spotMarkersLayer.clearLayers();
+    const mappedSpots = filtered.filter(hasValidCoords);
+    const boundsPoints = [[HAMUYA_COORDS.lat, HAMUYA_COORDS.lng]];
+
+    mappedSpots.forEach((spot) => {
+      const isPick = spot.hamu_pick === true;
+      const marker = window.L.marker([spot.lat, spot.lng], {
+        icon: createPinIcon(isPick ? "pick" : "spot"),
+        zIndexOffset: isPick ? 300 : 100,
+      });
+      marker.bindPopup(() => createMapPopupContent(spot), { maxWidth: 260 });
+      marker.on("popupopen", () => trackSpotView(spot));
+      spotMarkersLayer.addLayer(marker);
+      boundsPoints.push([spot.lat, spot.lng]);
+    });
+
+    if (dom.mapStatus) {
+      if (filtered.length > 0 && mappedSpots.length === 0) {
+        dom.mapStatus.textContent = t.mapNoCoords;
+        dom.mapStatus.hidden = false;
+      } else if (mappedSpots.length > 0 && mappedSpots.length < filtered.length) {
+        dom.mapStatus.textContent = t.mapPartialCoords(mappedSpots.length, filtered.length);
+        dom.mapStatus.hidden = false;
+      } else {
+        dom.mapStatus.hidden = true;
+      }
+    }
+
+    window.requestAnimationFrame(() => {
+      if (!mapInstance) return;
+      mapInstance.invalidateSize();
+      if (mappedSpots.length > 0) {
+        mapInstance.fitBounds(window.L.latLngBounds(boundsPoints), {
+          padding: [34, 34],
+          maxZoom: 16,
+        });
+      } else {
+        mapInstance.setView([HAMUYA_COORDS.lat, HAMUYA_COORDS.lng], 15);
+      }
+    });
+  }
+
+  function setViewMode(mode) {
+    if (mode !== "list" && mode !== "map") return;
+    if (state.viewMode === mode) return;
+    state.viewMode = mode;
+    if (mode === "map") {
+      trackEvent("map_view", {
+        auth_type: state.authType || "none",
+        lang: state.lang,
+        category: state.filters.category || "all",
+        pick_only: state.filters.pickOnly,
+        filtered_count: getFilteredSpots().length,
+      });
+    }
+    render();
+  }
+
   function updateScrollTopButton() {
     if (!dom.scrollToTopBtn) return;
     const shouldShow = state.isAuthenticated && window.scrollY >= 400;
@@ -1295,14 +1612,21 @@
       state.filters.pickOnly = false;
     }
 
-    // Reset button text
+    // Reset button text & List/Map view switcher
     dom.resetInline.textContent = t.resetInline;
     dom.resetInline.hidden = !hasActiveFilters();
+    if (dom.viewLabelList) dom.viewLabelList.textContent = t.viewList;
+    if (dom.viewLabelMap) dom.viewLabelMap.textContent = t.viewMap;
+    dom.viewButtons.forEach((btn) => {
+      btn.setAttribute("aria-selected", String(btn.dataset.view === state.viewMode));
+    });
 
     // Error state
     if (state.loadError) {
       dom.resultsCount.textContent = "";
       dom.spotsContainer.innerHTML = "";
+      dom.spotsContainer.hidden = true;
+      if (dom.mapSection) dom.mapSection.hidden = true;
       dom.emptyState.hidden = true;
       dom.errorTitle.textContent = t.errorTitle;
       dom.errorDesc.textContent = t.errorDesc;
@@ -1315,18 +1639,31 @@
 
     const filtered = getFilteredSpots();
     dom.resultsCount.textContent = t.resultsCount(filtered.length);
-    dom.spotsContainer.innerHTML = "";
 
-    if (filtered.length === 0) {
-      dom.emptyTitle.textContent = t.emptyTitle;
-      dom.emptyDesc.textContent = t.emptyDesc;
-      dom.resetEmpty.textContent = t.resetEmpty;
-      dom.emptyState.hidden = false;
-    } else {
+    if (state.viewMode === "map") {
+      dom.spotsContainer.hidden = true;
+      dom.spotsContainer.innerHTML = "";
       dom.emptyState.hidden = true;
-      const frag = document.createDocumentFragment();
-      filtered.forEach((spot) => frag.appendChild(renderSpotCard(spot)));
-      dom.spotsContainer.appendChild(frag);
+      if (dom.mapSection) {
+        dom.mapSection.hidden = false;
+        renderMapView(filtered);
+      }
+    } else {
+      if (dom.mapSection) dom.mapSection.hidden = true;
+      dom.spotsContainer.hidden = false;
+      dom.spotsContainer.innerHTML = "";
+
+      if (filtered.length === 0) {
+        dom.emptyTitle.textContent = t.emptyTitle;
+        dom.emptyDesc.textContent = t.emptyDesc;
+        dom.resetEmpty.textContent = t.resetEmpty;
+        dom.emptyState.hidden = false;
+      } else {
+        dom.emptyState.hidden = true;
+        const frag = document.createDocumentFragment();
+        filtered.forEach((spot) => frag.appendChild(renderSpotCard(spot)));
+        dom.spotsContainer.appendChild(frag);
+      }
     }
 
     // Update or close open modal if language changed
@@ -1371,6 +1708,10 @@
   function bindEvents() {
     dom.langButtons.forEach((btn) => {
       btn.addEventListener("click", () => setLanguage(btn.dataset.lang));
+    });
+
+    dom.viewButtons.forEach((btn) => {
+      btn.addEventListener("click", () => setViewMode(btn.dataset.view));
     });
 
     document.addEventListener("visibilitychange", () => {
