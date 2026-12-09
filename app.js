@@ -109,6 +109,7 @@
       scrollToTop: "トップへ戻る",
       viewList: "リスト",
       viewMap: "マップ",
+      backToList: "← リストに戻る",
       legendHome: "はむ家",
       legendPick: "はむ家推し",
       legendSpot: "スポット",
@@ -192,6 +193,7 @@
       scrollToTop: "回到頂部",
       viewList: "列表",
       viewMap: "地圖",
+      backToList: "← 返回列表",
       legendHome: "哈木家",
       legendPick: "哈木家精選",
       legendSpot: "推薦地點",
@@ -279,6 +281,7 @@
       scrollToTop: "Back to top",
       viewList: "List",
       viewMap: "Map",
+      backToList: "← Back to List",
       legendHome: "Hamuya",
       legendPick: "Hamuya Pick",
       legendSpot: "Spot",
@@ -366,6 +369,7 @@
       scrollToTop: "맨 위로",
       viewList: "목록",
       viewMap: "지도",
+      backToList: "← 목록으로 돌아가기",
       legendHome: "하무야",
       legendPick: "하무야 추천",
       legendSpot: "스팟",
@@ -415,6 +419,8 @@
   let highlightTimer = null;
   let spotMarkersById = new Map();
   let pendingMapFocusSpotId = null;
+  let returnToSpotId = null;
+  let returnToScrollY = null;
 
   const searchIndexCache = new WeakMap();
   const viewedSpotsInSession = loadViewedSpotsSet();
@@ -452,6 +458,7 @@
     viewLabelList: document.getElementById("view-label-list"),
     viewLabelMap: document.getElementById("view-label-map"),
     mapSection: document.getElementById("map-section"),
+    mapBackToListBtn: document.getElementById("map-back-to-list-btn"),
     spotsMap: document.getElementById("spots-map"),
     legendHomeLabel: document.getElementById("legend-home-label"),
     legendPickLabel: document.getElementById("legend-pick-label"),
@@ -1334,6 +1341,8 @@
     if (state.modalSpotId) {
       closePointModal();
     }
+    returnToSpotId = spot.id;
+    returnToScrollY = window.scrollY;
     trackEvent("spot_view_on_map", {
       spot_id: spot.id,
       spot_name: (spot.name && spot.name.ja) || spot.id,
@@ -1346,8 +1355,39 @@
     render();
   }
 
+  function returnToListFromMap() {
+    const targetId = returnToSpotId;
+    const fallbackScrollY = returnToScrollY;
+    returnToSpotId = null;
+    returnToScrollY = null;
+    state.viewMode = "list";
+    render();
+
+    if (!targetId && !Number.isFinite(fallbackScrollY)) return;
+
+    window.requestAnimationFrame(() => {
+      const targetCard = targetId
+        ? Array.from(dom.spotsContainer.children).find(
+            (el) => el.dataset && el.dataset.spotId === targetId
+          )
+        : null;
+      if (targetCard) {
+        targetCard.scrollIntoView({ behavior: "smooth", block: "center" });
+        targetCard.classList.add("is-highlighted");
+        if (highlightTimer) window.clearTimeout(highlightTimer);
+        highlightTimer = window.setTimeout(() => {
+          targetCard.classList.remove("is-highlighted");
+        }, 2200);
+      } else if (Number.isFinite(fallbackScrollY)) {
+        window.scrollTo({ top: fallbackScrollY, behavior: "smooth" });
+      }
+    });
+  }
+
   function jumpToSpotCard(spot) {
     if (!spot || !spot.id) return;
+    returnToSpotId = null;
+    returnToScrollY = null;
     trackSpotView(spot);
     state.viewMode = "list";
     render();
@@ -1471,6 +1511,7 @@
 
   function renderMapView(filtered) {
     const t = I18N[state.lang];
+    if (dom.mapBackToListBtn) dom.mapBackToListBtn.textContent = t.backToList;
     if (dom.legendHomeLabel) dom.legendHomeLabel.textContent = t.legendHome;
     if (dom.legendPickLabel) dom.legendPickLabel.textContent = t.legendPick;
     if (dom.legendSpotLabel) dom.legendSpotLabel.textContent = t.legendSpot;
@@ -1555,6 +1596,10 @@
   function setViewMode(mode) {
     if (mode !== "list" && mode !== "map") return;
     if (state.viewMode === mode) return;
+    if (mode === "list") {
+      returnToListFromMap();
+      return;
+    }
     state.viewMode = mode;
     if (mode === "map") {
       trackEvent("map_view", {
@@ -1774,6 +1819,10 @@
     dom.viewButtons.forEach((btn) => {
       btn.addEventListener("click", () => setViewMode(btn.dataset.view));
     });
+
+    if (dom.mapBackToListBtn) {
+      dom.mapBackToListBtn.addEventListener("click", returnToListFromMap);
+    }
 
     document.addEventListener("visibilitychange", () => {
       if (!document.hidden) checkAuthExpiration();
