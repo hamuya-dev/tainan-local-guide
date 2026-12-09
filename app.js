@@ -529,6 +529,7 @@
     filterPick: document.getElementById("filter-pick"),
     resultsCount: document.getElementById("results-count"),
     resetInline: document.getElementById("reset-filters-inline"),
+    viewSwitcher: document.querySelector(".view-switcher"),
     viewButtons: Array.from(document.querySelectorAll(".view-btn")),
     viewLabelList: document.getElementById("view-label-list"),
     viewLabelMap: document.getElementById("view-label-map"),
@@ -577,6 +578,10 @@
     guestNoteSuccessText: document.getElementById("guest-note-success-text"),
     guestNoteDoneClose: document.getElementById("guest-note-done-close"),
   };
+
+  function isPromoAccess() {
+    return state.authType === "promo";
+  }
 
   function isValidAuthTimestamp(authAt, now = Date.now()) {
     return Number.isFinite(authAt) && authAt <= now + 60000 && now - authAt < AUTH_TTL_MS;
@@ -1129,8 +1134,8 @@
       });
     }
 
-    const spotNotes = state.guestNotesBySpot.get(spot.id) || [];
-    if (spotNotes.length > 0) {
+    const spotNotes = !isPromoAccess() ? (state.guestNotesBySpot.get(spot.id) || []) : [];
+    if (!isPromoAccess() && spotNotes.length > 0) {
       const notesBadge = document.createElement("span");
       notesBadge.className = "badge badge-notes";
       notesBadge.textContent = `💬 ${spotNotes.length}`;
@@ -1289,7 +1294,7 @@
     const subActions = document.createElement("div");
     subActions.className = "spot-actions-sub";
 
-    if (hasValidCoords(spot)) {
+    if (!isPromoAccess() && hasValidCoords(spot)) {
       const viewOnMapBtn = document.createElement("button");
       viewOnMapBtn.type = "button";
       viewOnMapBtn.className = "btn btn-map";
@@ -1344,8 +1349,10 @@
       card.appendChild(actions);
     }
 
-    // Guest Notes (approved community tips, no star ratings)
-    card.appendChild(renderGuestNotesSection(spot, spotNotes));
+    // Guest Notes (approved community tips, no star ratings; staying guests only)
+    if (!isPromoAccess()) {
+      card.appendChild(renderGuestNotesSection(spot, spotNotes));
+    }
 
     return card;
   }
@@ -1502,7 +1509,7 @@
   }
 
   function openGuestNoteModal(spot) {
-    if (!dom.guestNoteModal || !spot) return;
+    if (isPromoAccess() || !dom.guestNoteModal || !spot) return;
     if (state.modalSpotId) {
       closePointModal();
     }
@@ -1543,7 +1550,7 @@
 
   async function handleGuestNoteSubmit(event) {
     event.preventDefault();
-    if (state.noteSubmitting || !state.noteModalSpotId) return;
+    if (isPromoAccess() || state.noteSubmitting || !state.noteModalSpotId) return;
 
     const t = I18N[state.lang];
     const spot = state.spots.find((s) => s.id === state.noteModalSpotId);
@@ -1632,7 +1639,7 @@
   }
 
   async function loadGuestNotes() {
-    if (!state.isAuthenticated || !GUEST_NOTES_API_URL) return;
+    if (!state.isAuthenticated || isPromoAccess() || !GUEST_NOTES_API_URL) return;
     try {
       const res = await fetch(GUEST_NOTES_API_URL, {
         method: "GET",
@@ -1755,7 +1762,7 @@
   }
 
   function focusSpotOnMap(spot) {
-    if (!hasValidCoords(spot)) return;
+    if (isPromoAccess() || !hasValidCoords(spot)) return;
     if (state.modalSpotId) {
       closePointModal();
     }
@@ -1902,6 +1909,7 @@
   }
 
   function ensureMapInitialized() {
+    if (isPromoAccess()) return false;
     if (mapInstance) return true;
     if (!dom.spotsMap || typeof window.L === "undefined") return false;
 
@@ -2013,6 +2021,7 @@
 
   function setViewMode(mode) {
     if (mode !== "list" && mode !== "map") return;
+    if (mode === "map" && isPromoAccess()) return;
     if (state.viewMode === mode) return;
     if (mode === "list") {
       returnToListFromMap();
@@ -2136,9 +2145,14 @@
       state.filters.pickOnly = false;
     }
 
-    // Reset button text & List/Map view switcher
+    // Reset button text & List/Map view switcher (hidden in promo mode)
+    const promoRestricted = isPromoAccess();
+    if (promoRestricted && state.viewMode !== "list") {
+      state.viewMode = "list";
+    }
     dom.resetInline.textContent = t.resetInline;
     dom.resetInline.hidden = !hasActiveFilters();
+    if (dom.viewSwitcher) dom.viewSwitcher.hidden = promoRestricted;
     if (dom.viewLabelList) dom.viewLabelList.textContent = t.viewList;
     if (dom.viewLabelMap) dom.viewLabelMap.textContent = t.viewMap;
     dom.viewButtons.forEach((btn) => {
@@ -2164,7 +2178,7 @@
     const filtered = getFilteredSpots();
     dom.resultsCount.textContent = t.resultsCount(filtered.length);
 
-    if (state.viewMode === "map") {
+    if (!promoRestricted && state.viewMode === "map") {
       dom.spotsContainer.hidden = true;
       dom.spotsContainer.innerHTML = "";
       dom.emptyState.hidden = true;
@@ -2370,6 +2384,8 @@
   render();
   if (state.isAuthenticated) {
     loadSpots();
-    loadGuestNotes();
+    if (!isPromoAccess()) {
+      loadGuestNotes();
+    }
   }
 })();
