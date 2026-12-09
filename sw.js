@@ -1,4 +1,4 @@
-const CACHE_NAME = "hamuya-tainan-guide-v61";
+const CACHE_NAME = "hamuya-tainan-guide-v62";
 // Note: images/spots/*.webp are intentionally NOT precached to keep initial load fast.
 const STATIC_ASSETS = [
   "./",
@@ -35,8 +35,15 @@ self.addEventListener("activate", (event) => {
 });
 
 self.addEventListener("fetch", (event) => {
-  if (event.request.method !== "GET") return;
   const url = new URL(event.request.url);
+  if (
+    url.hostname === "script.google.com" ||
+    url.hostname === "script.googleusercontent.com" ||
+    url.hostname.endsWith(".googleusercontent.com")
+  ) {
+    return;
+  }
+  if (event.request.method !== "GET") return;
   if (url.origin !== self.location.origin) return;
 
   // Network-first for spots.json so new/edited spots appear quickly when online

@@ -239,6 +239,75 @@
     </div>
   </div>
 
+  <!-- Guest Note Submission Modal -->
+  <div id="guest-note-modal" class="note-modal" role="dialog" aria-modal="true" aria-labelledby="guest-note-modal-title" hidden>
+    <div class="note-modal-backdrop" data-close-note-modal></div>
+    <div class="note-modal-sheet">
+      <div class="note-modal-head">
+        <div class="note-modal-head-text">
+          <span id="guest-note-modal-badge" class="note-modal-badge"></span>
+          <h2 id="guest-note-modal-title" class="note-modal-shop"></h2>
+        </div>
+        <button type="button" id="guest-note-modal-x" class="note-modal-x" aria-label="Close" data-close-note-modal>&times;</button>
+      </div>
+
+      <form id="guest-note-form" class="note-form" novalidate>
+        <p id="guest-note-prompt" class="note-form-prompt"></p>
+
+        <div class="note-field">
+          <label id="guest-note-nickname-label" for="guest-note-nickname" class="note-label"></label>
+          <input
+            type="text"
+            id="guest-note-nickname"
+            name="nickname"
+            class="note-input"
+            maxlength="30"
+            autocomplete="nickname"
+          >
+        </div>
+
+        <div class="note-field">
+          <div class="note-label-row">
+            <label id="guest-note-comment-label" for="guest-note-comment" class="note-label"></label>
+            <span id="guest-note-counter" class="note-counter" aria-live="polite">0 / 300</span>
+          </div>
+          <textarea
+            id="guest-note-comment"
+            name="comment"
+            class="note-textarea"
+            rows="4"
+            maxlength="300"
+            required
+          ></textarea>
+        </div>
+
+        <!-- Honeypot field for spam prevention -->
+        <input
+          type="text"
+          id="guest-note-website"
+          name="website"
+          style="display:none"
+          aria-hidden="true"
+          tabindex="-1"
+          autocomplete="off"
+        >
+
+        <p id="guest-note-approval" class="note-approval-notice"></p>
+        <p id="guest-note-error" class="note-form-error" role="alert" hidden></p>
+
+        <div class="note-form-actions">
+          <button type="submit" id="guest-note-submit" class="btn btn-primary"></button>
+        </div>
+      </form>
+
+      <div id="guest-note-success" class="note-success" hidden>
+        <div class="note-success-icon" aria-hidden="true">💌</div>
+        <p id="guest-note-success-text" class="note-success-text"></p>
+        <button type="button" id="guest-note-done-close" class="btn btn-primary"></button>
+      </div>
+    </div>
+  </div>
+
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin="" defer></script>
   <script src="./app.js" defer></script>
 </body>

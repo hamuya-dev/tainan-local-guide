@@ -9,6 +9,7 @@
   const STORAGE_PROMO_TRACKED_KEY = "hamuya_ga_promo_start_sent";
   const SESSION_GUEST_TRACKED_KEY = "hamuya_ga_guest_start_sent";
   const SESSION_SPOT_VIEWED_KEY = "hamuya_ga_spot_viewed_ids";
+  const GUEST_NOTES_API_URL = "https://script.google.com/macros/s/AKfycbx9WZsJvkTnxlC9oXym7jroqNVYSGPEOQ3YIbWKMStyiGRjnbA50ybX_ysd0uuJkfLHZQ/exec";
   const PROMO_SOURCE_EVENTS = new Set([
     "promo_start",
     "click_official_site",
@@ -16,6 +17,8 @@
     "click_line",
     "map_view",
     "spot_view_on_map",
+    "guest_note_open",
+    "guest_note_submit",
     "spot_action",
     "spot_view",
   ]);
@@ -98,6 +101,23 @@
       viewOnMap: "地図で見る",
       readBlog: "ブログ記事を読む",
       watchYoutube: "YouTubeで見る",
+      guestNotesTitle: "ゲストの一言メモ",
+      guestNoteWriteBtn: "💬 一言メモを書く",
+      guestNotePrompt: "美味しかったメニューやおすすめの時間帯など、次の旅人へのヒントを教えてください。",
+      guestNoteApproval: "※オーナー確認後に掲載されます",
+      guestNoteNicknameLabel: "ニックネーム（任意）",
+      guestNoteNicknamePlaceholder: "未入力の場合は Guest になります",
+      guestNoteCommentLabel: "一言メモ（必須）",
+      guestNoteCommentPlaceholder: "例：朝9時ごろに行くと並ばずに入れました！おすすめメニューなど",
+      guestNoteSubmit: "メモを送る",
+      guestNoteSubmitting: "送信中...",
+      guestNoteSuccess: "ありがとうございます！\nオーナー確認後に掲載されます。",
+      guestNoteClose: "閉じる",
+      guestNoteErrRequired: "一言メモを入力してください。",
+      guestNoteErrTooLong: "300文字以内で入力してください。",
+      guestNoteErrFailed: "送信できませんでした。通信状況をご確認のうえ、もう一度お試しください。",
+      guestNoteShowMore: (n) => `もっと見る（ほか${n}件）`,
+      guestNoteShowLess: "折りたたむ",
       emptyTitle: "条件に合うスポットが見つかりませんでした",
       emptyDesc: "検索ワードや時間帯・ジャンル・距離の絞り込み条件を変えてみてください。",
       resetEmpty: "フィルターをすべて解除",
@@ -182,6 +202,23 @@
       viewOnMap: "在地圖上查看",
       readBlog: "閱讀部落格介紹",
       watchYoutube: "看 YouTube 影片",
+      guestNotesTitle: "旅人小筆記",
+      guestNoteWriteBtn: "💬 寫下小筆記",
+      guestNotePrompt: "歡迎分享喜歡的餐點、推薦時段等給下一位旅人的小建議！",
+      guestNoteApproval: "※經確認後將會公開顯示",
+      guestNoteNicknameLabel: "暱稱（選填）",
+      guestNoteNicknamePlaceholder: "未填寫將顯示為 Guest",
+      guestNoteCommentLabel: "小筆記（必填）",
+      guestNoteCommentPlaceholder: "例：早上 9 點來不用排隊，推薦必點餐點等",
+      guestNoteSubmit: "送出小筆記",
+      guestNoteSubmitting: "傳送中...",
+      guestNoteSuccess: "感謝您的分享！\n經確認後將會公開顯示。",
+      guestNoteClose: "關閉",
+      guestNoteErrRequired: "請輸入小筆記內容。",
+      guestNoteErrTooLong: "請控制在 300 字以內。",
+      guestNoteErrFailed: "傳送失敗，請確認網路連線後再試一次。",
+      guestNoteShowMore: (n) => `查看更多（還有 ${n} 則）`,
+      guestNoteShowLess: "收合",
       emptyTitle: "找不到符合條件的地點",
       emptyDesc: "試試看更換搜尋關鍵字，或調整時段、類型、距離等篩選條件吧！",
       resetEmpty: "重設所有篩選",
@@ -270,6 +307,23 @@
       viewOnMap: "View on Map",
       readBlog: "Read Blog Post",
       watchYoutube: "Watch on YouTube",
+      guestNotesTitle: "Guest Notes",
+      guestNoteWriteBtn: "💬 Leave a Note",
+      guestNotePrompt: "Share your favorite dish, best time to visit, or tips for fellow travelers!",
+      guestNoteApproval: "*Notes will appear after host review.",
+      guestNoteNicknameLabel: "Nickname (optional)",
+      guestNoteNicknamePlaceholder: "Defaults to Guest if left blank",
+      guestNoteCommentLabel: "Your Note (required)",
+      guestNoteCommentPlaceholder: "e.g. Went around 9 AM with no line! Favorite dish or tip...",
+      guestNoteSubmit: "Submit Note",
+      guestNoteSubmitting: "Sending...",
+      guestNoteSuccess: "Thank you!\nYour note will appear after host review.",
+      guestNoteClose: "Close",
+      guestNoteErrRequired: "Please enter a note before submitting.",
+      guestNoteErrTooLong: "Please keep your note within 300 characters.",
+      guestNoteErrFailed: "Could not send your note. Please check your connection and try again.",
+      guestNoteShowMore: (n) => `Show more (+${n})`,
+      guestNoteShowLess: "Show less",
       emptyTitle: "No spots match your filters",
       emptyDesc: "Try another keyword or adjust your time, category, or distance filters.",
       resetEmpty: "Reset all filters",
@@ -358,6 +412,23 @@
       viewOnMap: "지도에서 보기",
       readBlog: "블로그 글 보기",
       watchYoutube: "YouTube로 보기",
+      guestNotesTitle: "게스트 한마디 메모",
+      guestNoteWriteBtn: "💬 한마디 남기기",
+      guestNotePrompt: "맛있었던 메뉴나 추천 시간대 등 다음 여행자를 위한 팁을 공유해 주세요!",
+      guestNoteApproval: "※호스트 확인 후 게시됩니다.",
+      guestNoteNicknameLabel: "닉네임 (선택)",
+      guestNoteNicknamePlaceholder: "미입력 시 Guest로 표시됩니다",
+      guestNoteCommentLabel: "한마디 메모 (필수)",
+      guestNoteCommentPlaceholder: "예: 오전 9시쯤 방문했더니 줄 없이 먹었어요! 추천 메뉴 등",
+      guestNoteSubmit: "메모 보내기",
+      guestNoteSubmitting: "전송 중...",
+      guestNoteSuccess: "감사합니다!\n호스트 확인 후 게시됩니다.",
+      guestNoteClose: "닫기",
+      guestNoteErrRequired: "한마디 메모를 입력해 주세요.",
+      guestNoteErrTooLong: "300자 이내로 입력해 주세요.",
+      guestNoteErrFailed: "전송에 실패했습니다. 네트워크 상태를 확인한 뒤 다시 시도해 주세요.",
+      guestNoteShowMore: (n) => `더 보기 (외 ${n}건)`,
+      guestNoteShowLess: "접기",
       emptyTitle: "조건에 맞는 스팟을 찾지 못했어요",
       emptyDesc: "검색어나 시간대·장르·거리 필터를 변경해 보세요.",
       resetEmpty: "모든 필터 해제",
@@ -410,6 +481,10 @@
       pickOnly: false,
     },
     modalSpotId: null,
+    noteModalSpotId: null,
+    noteSubmitting: false,
+    guestNotesBySpot: new Map(),
+    expandedNotesSpotIds: new Set(),
     viewMode: "list",
   };
 
@@ -483,6 +558,24 @@
     pointModalZh: document.getElementById("point-modal-zh"),
     pointModalSub: document.getElementById("point-modal-sub"),
     pointModalClose: document.getElementById("point-modal-close"),
+    guestNoteModal: document.getElementById("guest-note-modal"),
+    guestNoteModalBadge: document.getElementById("guest-note-modal-badge"),
+    guestNoteModalTitle: document.getElementById("guest-note-modal-title"),
+    guestNoteModalX: document.getElementById("guest-note-modal-x"),
+    guestNoteForm: document.getElementById("guest-note-form"),
+    guestNotePrompt: document.getElementById("guest-note-prompt"),
+    guestNoteNicknameLabel: document.getElementById("guest-note-nickname-label"),
+    guestNoteNickname: document.getElementById("guest-note-nickname"),
+    guestNoteCommentLabel: document.getElementById("guest-note-comment-label"),
+    guestNoteComment: document.getElementById("guest-note-comment"),
+    guestNoteCounter: document.getElementById("guest-note-counter"),
+    guestNoteWebsite: document.getElementById("guest-note-website"),
+    guestNoteApproval: document.getElementById("guest-note-approval"),
+    guestNoteError: document.getElementById("guest-note-error"),
+    guestNoteSubmit: document.getElementById("guest-note-submit"),
+    guestNoteSuccess: document.getElementById("guest-note-success"),
+    guestNoteSuccessText: document.getElementById("guest-note-success-text"),
+    guestNoteDoneClose: document.getElementById("guest-note-done-close"),
   };
 
   function isValidAuthTimestamp(authAt, now = Date.now()) {
@@ -1035,6 +1128,14 @@
         meta.appendChild(timeBadge);
       });
     }
+
+    const spotNotes = state.guestNotesBySpot.get(spot.id) || [];
+    if (spotNotes.length > 0) {
+      const notesBadge = document.createElement("span");
+      notesBadge.className = "badge badge-notes";
+      notesBadge.textContent = `💬 ${spotNotes.length}`;
+      meta.appendChild(notesBadge);
+    }
     card.appendChild(meta);
 
     // Language-independent internal tags rendered in current language
@@ -1243,7 +1344,324 @@
       card.appendChild(actions);
     }
 
+    // Guest Notes (approved community tips, no star ratings)
+    card.appendChild(renderGuestNotesSection(spot, spotNotes));
+
     return card;
+  }
+
+  function formatGuestNoteDate(raw) {
+    if (!raw) return "";
+    const str = String(raw).trim();
+    if (!str) return "";
+    if (/^\d{4}[./-]\d{1,2}[./-]\d{1,2}$/.test(str)) {
+      return str.replace(/[-/]/g, ".");
+    }
+    const parsed = new Date(str);
+    if (Number.isNaN(parsed.getTime())) return str.slice(0, 16);
+    const y = parsed.getFullYear();
+    const m = String(parsed.getMonth() + 1).padStart(2, "0");
+    const d = String(parsed.getDate()).padStart(2, "0");
+    return `${y}.${m}.${d}`;
+  }
+
+  function renderGuestNotesSection(spot, notes) {
+    const t = I18N[state.lang];
+    const box = document.createElement("div");
+    box.className = "guest-notes-box";
+
+    const createWriteBtn = () => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "guest-note-write-btn";
+      btn.textContent = t.guestNoteWriteBtn;
+      btn.addEventListener("click", (event) => {
+        event.stopPropagation();
+        openGuestNoteModal(spot);
+      });
+      return btn;
+    };
+
+    if (!notes || notes.length === 0) {
+      const emptyRow = document.createElement("div");
+      emptyRow.className = "guest-notes-empty-row";
+      emptyRow.appendChild(createWriteBtn());
+      box.appendChild(emptyRow);
+      return box;
+    }
+
+    const head = document.createElement("div");
+    head.className = "guest-notes-head";
+
+    const titleEl = document.createElement("div");
+    titleEl.className = "guest-notes-title";
+    titleEl.textContent = `📝 ${t.guestNotesTitle}`;
+    const countPill = document.createElement("span");
+    countPill.className = "guest-notes-count";
+    countPill.textContent = String(notes.length);
+    titleEl.appendChild(countPill);
+
+    head.appendChild(titleEl);
+    head.appendChild(createWriteBtn());
+    box.appendChild(head);
+
+    const INITIAL_VISIBLE = 3;
+    const isExpanded = state.expandedNotesSpotIds.has(spot.id);
+    const visibleNotes =
+      notes.length > INITIAL_VISIBLE && !isExpanded
+        ? notes.slice(0, INITIAL_VISIBLE)
+        : notes;
+
+    const listEl = document.createElement("div");
+    listEl.className = "guest-notes-list";
+
+    visibleNotes.forEach((note) => {
+      const item = document.createElement("div");
+      item.className = "guest-note-item";
+
+      const metaRow = document.createElement("div");
+      metaRow.className = "guest-note-meta";
+
+      const authorEl = document.createElement("span");
+      authorEl.className = "guest-note-author";
+      authorEl.textContent = note.nickname || "Guest";
+      metaRow.appendChild(authorEl);
+
+      if (note.date) {
+        const dateEl = document.createElement("span");
+        dateEl.className = "guest-note-date";
+        dateEl.textContent = note.date;
+        metaRow.appendChild(dateEl);
+      }
+
+      const commentEl = document.createElement("p");
+      commentEl.className = "guest-note-comment";
+      commentEl.textContent = note.comment;
+
+      item.appendChild(metaRow);
+      item.appendChild(commentEl);
+      listEl.appendChild(item);
+    });
+
+    box.appendChild(listEl);
+
+    if (notes.length > INITIAL_VISIBLE) {
+      const moreBtn = document.createElement("button");
+      moreBtn.type = "button";
+      moreBtn.className = "guest-notes-more-btn";
+      moreBtn.textContent = isExpanded
+        ? t.guestNoteShowLess
+        : t.guestNoteShowMore(notes.length - INITIAL_VISIBLE);
+      moreBtn.addEventListener("click", (event) => {
+        event.stopPropagation();
+        if (state.expandedNotesSpotIds.has(spot.id)) {
+          state.expandedNotesSpotIds.delete(spot.id);
+        } else {
+          state.expandedNotesSpotIds.add(spot.id);
+        }
+        render();
+      });
+      box.appendChild(moreBtn);
+    }
+
+    return box;
+  }
+
+  function updateGuestNoteCounter() {
+    if (!dom.guestNoteComment || !dom.guestNoteCounter) return;
+    const len = dom.guestNoteComment.value.length;
+    dom.guestNoteCounter.textContent = `${len} / 300`;
+    dom.guestNoteCounter.classList.toggle("is-limit", len >= 280);
+  }
+
+  function renderGuestNoteModalTexts(spot) {
+    if (!dom.guestNoteModal || !spot) return;
+    const t = I18N[state.lang];
+    const localName = (spot.name && spot.name.zh ? spot.name.zh : "").trim();
+    const translatedName = getLocalizedField(spot.name, state.lang);
+    const displayShop =
+      translatedName && localName && translatedName !== localName
+        ? `${translatedName} / ${localName}`
+        : translatedName || localName;
+
+    dom.guestNoteModalBadge.textContent = `📝 ${t.guestNotesTitle}`;
+    dom.guestNoteModalTitle.textContent = displayShop;
+    dom.guestNoteModalX.setAttribute("aria-label", t.guestNoteClose);
+    dom.guestNotePrompt.textContent = t.guestNotePrompt;
+    dom.guestNoteNicknameLabel.textContent = t.guestNoteNicknameLabel;
+    dom.guestNoteNickname.placeholder = t.guestNoteNicknamePlaceholder;
+    dom.guestNoteCommentLabel.textContent = t.guestNoteCommentLabel;
+    dom.guestNoteComment.placeholder = t.guestNoteCommentPlaceholder;
+    dom.guestNoteApproval.textContent = t.guestNoteApproval;
+    dom.guestNoteSubmit.textContent = state.noteSubmitting
+      ? t.guestNoteSubmitting
+      : t.guestNoteSubmit;
+    dom.guestNoteSuccessText.textContent = t.guestNoteSuccess;
+    dom.guestNoteDoneClose.textContent = t.guestNoteClose;
+    updateGuestNoteCounter();
+  }
+
+  function openGuestNoteModal(spot) {
+    if (!dom.guestNoteModal || !spot) return;
+    if (state.modalSpotId) {
+      closePointModal();
+    }
+    state.noteModalSpotId = spot.id;
+    state.noteSubmitting = false;
+
+    dom.guestNoteForm.hidden = false;
+    dom.guestNoteSuccess.hidden = true;
+    dom.guestNoteError.hidden = true;
+    dom.guestNoteError.textContent = "";
+    dom.guestNoteNickname.value = "";
+    dom.guestNoteComment.value = "";
+    if (dom.guestNoteWebsite) dom.guestNoteWebsite.value = "";
+    dom.guestNoteSubmit.disabled = false;
+
+    renderGuestNoteModalTexts(spot);
+    dom.guestNoteModal.hidden = false;
+    document.body.style.overflow = "hidden";
+    dom.guestNoteComment.focus();
+
+    trackEvent("guest_note_open", {
+      spot_id: spot.id,
+      spot_name: (spot.name && spot.name.ja) || spot.id,
+      auth_type: state.authType || "none",
+      lang: state.lang,
+    });
+  }
+
+  function closeGuestNoteModal() {
+    if (!dom.guestNoteModal) return;
+    state.noteModalSpotId = null;
+    state.noteSubmitting = false;
+    dom.guestNoteModal.hidden = true;
+    if (!state.modalSpotId) {
+      document.body.style.overflow = "";
+    }
+  }
+
+  async function handleGuestNoteSubmit(event) {
+    event.preventDefault();
+    if (state.noteSubmitting || !state.noteModalSpotId) return;
+
+    const t = I18N[state.lang];
+    const spot = state.spots.find((s) => s.id === state.noteModalSpotId);
+    if (!spot) return;
+
+    const nickname = (dom.guestNoteNickname.value || "").trim().slice(0, 30) || "Guest";
+    const comment = (dom.guestNoteComment.value || "").trim();
+    const website = dom.guestNoteWebsite ? dom.guestNoteWebsite.value : "";
+
+    dom.guestNoteError.hidden = true;
+    dom.guestNoteError.textContent = "";
+
+    if (!comment) {
+      dom.guestNoteError.textContent = t.guestNoteErrRequired;
+      dom.guestNoteError.hidden = false;
+      dom.guestNoteComment.focus();
+      return;
+    }
+    if (comment.length > 300) {
+      dom.guestNoteError.textContent = t.guestNoteErrTooLong;
+      dom.guestNoteError.hidden = false;
+      dom.guestNoteComment.focus();
+      return;
+    }
+
+    state.noteSubmitting = true;
+    dom.guestNoteSubmit.disabled = true;
+    dom.guestNoteSubmit.textContent = t.guestNoteSubmitting;
+
+    const spotNameForRecord = (spot.name && spot.name.ja) || (spot.name && spot.name.zh) || spot.id;
+
+    try {
+      const res = await fetch(GUEST_NOTES_API_URL, {
+        method: "POST",
+        headers: {
+          "Content-Type": "text/plain;charset=utf-8",
+        },
+        body: JSON.stringify({
+          spot_id: spot.id,
+          spot_name: spotNameForRecord,
+          nickname,
+          lang: state.lang,
+          comment,
+          website,
+        }),
+      });
+
+      if (!res.ok) {
+        throw new Error(`HTTP ${res.status}`);
+      }
+
+      const rawText = await res.text();
+      if (rawText) {
+        try {
+          const parsed = JSON.parse(rawText);
+          if (parsed && parsed.ok === false) {
+            throw new Error(parsed.error || "GAS rejected submission");
+          }
+        } catch (parseErr) {
+          if (parseErr instanceof SyntaxError) {
+            // Ignore non-JSON body if HTTP status was OK
+          } else {
+            throw parseErr;
+          }
+        }
+      }
+
+      trackEvent("guest_note_submit", {
+        spot_id: spot.id,
+        spot_name: spotNameForRecord,
+        auth_type: state.authType || "none",
+        lang: state.lang,
+      });
+
+      dom.guestNoteForm.hidden = true;
+      dom.guestNoteSuccess.hidden = false;
+      dom.guestNoteDoneClose.focus();
+    } catch {
+      dom.guestNoteError.textContent = t.guestNoteErrFailed;
+      dom.guestNoteError.hidden = false;
+    } finally {
+      state.noteSubmitting = false;
+      dom.guestNoteSubmit.disabled = false;
+      dom.guestNoteSubmit.textContent = I18N[state.lang].guestNoteSubmit;
+    }
+  }
+
+  async function loadGuestNotes() {
+    if (!state.isAuthenticated || !GUEST_NOTES_API_URL) return;
+    try {
+      const res = await fetch(GUEST_NOTES_API_URL, {
+        method: "GET",
+        cache: "no-store",
+      });
+      if (!res.ok) return;
+      const data = await res.json();
+      if (!data || data.ok !== true || !Array.isArray(data.notes)) return;
+
+      const grouped = new Map();
+      data.notes.forEach((raw) => {
+        if (!raw || typeof raw !== "object") return;
+        const spotId = String(raw.spot_id || raw.spotId || "").trim();
+        const comment = String(raw.comment || raw.note || raw.message || "").trim();
+        if (!spotId || !comment) return;
+        const nickname = String(raw.nickname || "").trim() || "Guest";
+        const date = formatGuestNoteDate(raw.created_at || raw.date || raw.timestamp || "");
+        const lang = String(raw.lang || "").trim();
+        if (!grouped.has(spotId)) grouped.set(spotId, []);
+        grouped.get(spotId).push({ nickname, comment, date, lang });
+      });
+
+      state.guestNotesBySpot = grouped;
+      if (state.spotsLoaded && grouped.size > 0) {
+        render();
+      }
+    } catch {
+      // Silently ignore offline or network errors so spot guide rendering is never blocked
+    }
   }
 
   function openPointModal(spot) {
@@ -1772,7 +2190,7 @@
       }
     }
 
-    // Update or close open modal if language changed
+    // Update or close open modals if language changed
     if (state.modalSpotId && !dom.pointModal.hidden) {
       if (state.lang === "zh-TW") {
         closePointModal();
@@ -1780,6 +2198,10 @@
         const activeSpot = state.spots.find((s) => s.id === state.modalSpotId);
         if (activeSpot) renderPointModal(activeSpot);
       }
+    }
+    if (state.noteModalSpotId && dom.guestNoteModal && !dom.guestNoteModal.hidden) {
+      const noteSpot = state.spots.find((s) => s.id === state.noteModalSpotId);
+      if (noteSpot) renderGuestNoteModalTexts(noteSpot);
     }
   }
 
@@ -1899,9 +2321,29 @@
         closePointModal();
       }
     });
+
+    if (dom.guestNoteModal) {
+      dom.guestNoteModal.addEventListener("click", (e) => {
+        if (e.target && e.target.hasAttribute("data-close-note-modal")) {
+          closeGuestNoteModal();
+        }
+      });
+    }
+    if (dom.guestNoteDoneClose) {
+      dom.guestNoteDoneClose.addEventListener("click", closeGuestNoteModal);
+    }
+    if (dom.guestNoteComment) {
+      dom.guestNoteComment.addEventListener("input", updateGuestNoteCounter);
+    }
+    if (dom.guestNoteForm) {
+      dom.guestNoteForm.addEventListener("submit", handleGuestNoteSubmit);
+    }
+
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
-        if (!dom.pointModal.hidden) {
+        if (dom.guestNoteModal && !dom.guestNoteModal.hidden) {
+          closeGuestNoteModal();
+        } else if (!dom.pointModal.hidden) {
           closePointModal();
         } else if (document.activeElement === dom.searchInput && state.filters.query) {
           state.filters.query = "";
@@ -1928,5 +2370,6 @@
   render();
   if (state.isAuthenticated) {
     loadSpots();
+    loadGuestNotes();
   }
 })();
