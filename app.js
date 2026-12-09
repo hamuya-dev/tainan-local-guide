@@ -2193,7 +2193,7 @@
       hDesc.textContent = t.mapHomeDesc;
       homeWrap.appendChild(hTitle);
       homeWrap.appendChild(hDesc);
-      homeMarker.bindPopup(homeWrap);
+      homeMarker.bindPopup(homeWrap, { maxWidth: 230 });
     }
 
     spotMarkersLayer.clearLayers();
@@ -2207,7 +2207,7 @@
         icon: createPinIcon(isPick ? "pick" : "spot"),
         zIndexOffset: isPick ? 300 : 100,
       });
-      marker.bindPopup(() => createMapPopupContent(spot), { maxWidth: 260 });
+      marker.bindPopup(() => createMapPopupContent(spot), { maxWidth: 230 });
       marker.on("popupopen", () => trackSpotView(spot));
       spotMarkersLayer.addLayer(marker);
       spotMarkersById.set(spot.id, { marker, spot });
