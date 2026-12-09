@@ -3779,5 +3779,116 @@
     },
     "is_active": true,
     "image": "images/spots/shibaji-xiaojuchang-tainan.webp"
+  },
+  {
+    "id": "xiao-xiao-guo-malatang-tainan",
+    "category": "local_food",
+    "time_slots": [
+      "dinner",
+      "late_night"
+    ],
+    "distance": "walk_5",
+    "name": {
+      "zh": "小小鍋麻辣燙/乾鍋/個人火鍋",
+      "ja": "小小鍋麻辣燙（シャオシャオグオ・マーラータン）",
+      "en": "Xiao Xiao Guo Malatang & Hot Pot",
+      "ko": "샤오샤오궈 마라탕 (小小鍋麻辣燙)"
+    },
+    "owner_note": {
+      "ja": "はむ家から歩いてすぐの忠義路沿いにある、1人でも気軽に楽しめる麻辣燙・乾鍋・個人火鍋のお店です。スープありの麻辣燙だけでなく、汁なしの香ばしい乾鍋も選べるのでその日の気分で楽しめます。23:30まで営業しているので、遅めの晩ごはんや夜食にもぴったりです。",
+      "zh": "就在哈木家附近的忠義路上，是一個人也能輕鬆享用的麻辣燙、乾鍋與個人火鍋店。除了湯的麻辣燙，也有香氣十足的乾鍋可選，營業到晚上11點半，很適合當作晚餐或宵夜。",
+      "en": "Just a short walk from Hamuya on Zhongyi Road, this casual spot serves solo-friendly malatang, dry spicy hot pot (ganguo), and individual hot pots. Open until 11:30 PM, it's a great choice for a late dinner or midnight craving.",
+      "ko": "하무야에서 걸어서 바로 갈 수 있는 중이루(忠義路)에 위치한 1인 마라탕·마라샹궈·개인 훠궈 전문점입니다. 국물 마라탕뿐만 아니라 향긋한 건궈(마라샹궈)도 선택할 수 있으며, 밤 11시 30분까지 영업해 늦은 저녁이나 야식으로도 좋습니다."
+    },
+    "point_and_order": {
+      "zh": "請問一個人內用可以嗎？我想點個人麻辣燙（小辣）。",
+      "ja": "1人で店内飲食できますか？1人用の麻辣燙（小辛）をお願いします。",
+      "en": "Can I dine in for one? I'd like an individual malatang (mildly spicy).",
+      "ko": "혼자 식사할 수 있나요? 1인 마라탕(약간 매운맛)으로 주문할게요."
+    },
+    "google_maps_url": "https://maps.app.goo.gl/U31JQtCAps5yerxA7?g_st=il",
+    "lat": 22.996954,
+    "lng": 120.204125,
+    "blog_url": {
+      "ja": "",
+      "zh": "",
+      "en": "",
+      "ko": ""
+    },
+    "is_active": true
+  },
+  {
+    "id": "la-jue-hotpot-tainan-dongning",
+    "category": "local_food",
+    "time_slots": [
+      "lunch",
+      "dinner"
+    ],
+    "distance": "bike_far",
+    "name": {
+      "zh": "辣訣-秘藏鍋物 台南東寧店",
+      "ja": "辣訣 秘蔵鍋物 台南東寧店（ラージュエ）",
+      "en": "La Jue Secret Hot Pot (Tainan Dongning)",
+      "ko": "라줴 비장 훠궈 타이난 둥닝점 (辣訣-秘藏鍋物)"
+    },
+    "owner_note": {
+      "ja": "1人前から本格的な麻辣鍋や養生鍋を楽しめる人気の個人火鍋店です。看板の「辣花椒川味鍋」はシビ辛好きにはたまらない濃厚スープで、辛いのが苦手な人向けの養生鍋もあります。店内飲食なら香米飯とコシのある功夫麵がおかわり自由でコスパ抜群です。",
+      "zh": "一個人也能輕鬆開鍋的人氣個人鍋物店，招牌「辣花椒川味鍋」湯頭香麻濃郁，不吃辣也有溫潤的「食養生老火鍋」可選。內用還能無限續點香米飯與Q彈的功夫麵，搭配特調沾醬非常過癮。",
+      "en": "A popular individual hot pot spot where you can enjoy authentic Sichuan peppercorn mala hot pot or herbal broth solo. Dine-in guests get unlimited fragrant rice and chewy kung fu noodles, making it super satisfying and great value.",
+      "ko": "혼자서도 정통 마라 훠궈나 보양 훠궈를 즐길 수 있는 인기 1인 훠궈 전문점입니다. 대표 메뉴인 사천 마라 화자오 훠궈는 깊고 얼얼한 국물이 일품이며, 매운 걸 못 먹는 분들을 위한 보양 탕도 있습니다. 매장 식사 시 밥과 쫄깃한 쿵푸면이 무한 리필되어 가성비가 뛰어납니다."
+    },
+    "point_and_order": {
+      "zh": "不好意思，一位內用。我要一份辣花椒川味鍋（小辣）。",
+      "ja": "すみません、1名で店内飲食です。辣花椒川味鍋（小辛）を1つお願いします。",
+      "en": "Excuse me, table for one. I'd like one Sichuan Spicy Peppercorn Hot Pot (mild).",
+      "ko": "저기요, 1명 식사할게요. 사천 마라 화자오 훠궈(약간 매운맛) 하나 주세요."
+    },
+    "google_maps_url": "https://maps.app.goo.gl/96t4Kf1R8FQ9jwZV6?g_st=il",
+    "lat": 22.989864,
+    "lng": 120.22009,
+    "blog_url": {
+      "ja": "",
+      "zh": "",
+      "en": "",
+      "ko": ""
+    },
+    "is_active": true
+  },
+  {
+    "id": "jeng-jong-pork-rib-rice-chenggong",
+    "category": "local_food",
+    "time_slots": [
+      "lunch",
+      "dinner"
+    ],
+    "distance": "walk_5",
+    "name": {
+      "zh": "正忠排骨飯 成功店",
+      "ja": "正忠排骨飯 成功店（ジョンジョンパイグーファン）",
+      "en": "Jeng Jong Pork Rib Rice (Chenggong)",
+      "ko": "정중 파이구판 성공점 (正忠排骨飯 成功店)"
+    },
+    "owner_note": {
+      "ja": "はむ家から徒歩すぐ、地元民に愛される台湾定番のお弁当屋さんです。店名になっている排骨飯も人気ですが、はむ家のおすすめは外がカリッと香ばしく中はジューシーな「炸雞腿飯（フライドチキンレッグ弁当）」！好きなおかずを3品選べて、イートインも持ち帰りもOKです。",
+      "zh": "距離哈木家走路只要幾分鐘的台灣人氣便當名店。雖然招牌是排骨飯，但特別推薦外皮炸得金黃酥脆、肉汁飽滿的「炸雞腿飯」！還能自選三樣配菜，內用或外帶回民宿吃都很方便。",
+      "en": "A beloved Taiwanese bento spot just a few minutes' walk from Hamuya. While pork rib rice is their namesake, we especially recommend the crispy, juicy fried chicken leg bento (Zha Ji Tui Fan). You can pick three side dishes, and both dine-in and takeout are easy.",
+      "ko": "하무야에서 걸어서 몇 분 거리에 있는 대만 대표 인기 도시락 전문점입니다. 간판 메뉴는 파이구판(돼지갈비 튀김 덮밥)이지만, 겉은 바삭하고 속은 촉촉한 '자지투이판(닭다리 튀김 도시락)'을 특히 추천합니다! 원하는 반찬 3가지를 고를 수 있고 매장 식사와 포장 모두 가능합니다."
+    },
+    "point_and_order": {
+      "zh": "不好意思，我要一份炸雞腿飯，內用（或外帶）。",
+      "ja": "すみません、炸雞腿飯（フライドチキンレッグ弁当）を1つ、店内（または持ち帰り）でお願いします。",
+      "en": "Excuse me, I'd like one fried chicken leg bento, for here (or to go).",
+      "ko": "저기요, 닭다리 튀김 도시락(炸雞腿飯) 하나 먹고 갈게요(또는 포장해 주세요)."
+    },
+    "google_maps_url": "https://maps.app.goo.gl/bzWTs4CEs79hiep9A",
+    "lat": 22.998327,
+    "lng": 120.204963,
+    "blog_url": {
+      "ja": "",
+      "zh": "",
+      "en": "",
+      "ko": ""
+    },
+    "is_active": true
   }
 ]
