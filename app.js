@@ -145,6 +145,10 @@
       mapNoCoords: "現在絞り込み中のスポットには位置情報（緯度・経度）がまだ登録されていません。座標が登録され次第ここにピンが表示されます。",
       mapPartialCoords: (shown, total) => `${total}件中 ${shown}件を地図に表示中（位置情報登録済みのスポット）`,
       mapUnavailable: "地図を読み込めませんでした。通信状況をご確認のうえ、リスト表示をご利用ください。",
+      mapLocateBtn: "現在地を表示",
+      mapYouAreHere: "現在地",
+      mapLocateError: "現在地を取得できませんでした。位置情報の設定をご確認ください。",
+      mapLocateUnsupported: "このブラウザでは位置情報を利用できません。",
       authTitle: "はむ家 宿泊ゲスト専用ガイド",
       authDesc: "はむ家にご宿泊のゲスト専用ページです。館内に掲示されているQRコードをスキャンしてご利用ください。",
       authPromoExpiredTitle: "72時間のお試し期間が終了しました。",
@@ -248,6 +252,10 @@
       mapNoCoords: "目前篩選的地點尚未登錄經緯度座標，待補上座標後即可在此顯示圖釘。",
       mapPartialCoords: (shown, total) => `共 ${total} 個地點中已於地圖顯示 ${shown} 個（已登錄座標）`,
       mapUnavailable: "無法載入地圖，請確認網路連線或改用列表模式瀏覽。",
+      mapLocateBtn: "顯示目前位置",
+      mapYouAreHere: "目前位置",
+      mapLocateError: "無法取得目前位置，請確認裝置的定位權限設定。",
+      mapLocateUnsupported: "此瀏覽器不支援定位功能。",
       authTitle: "哈木家 住客專屬指南",
       authDesc: "此頁面為哈木家住客專屬指南。請掃描館內張貼的 QR Code 即可開啟使用。",
       authPromoExpiredTitle: "72小時體驗時間已結束。",
@@ -355,6 +363,10 @@
       mapNoCoords: "Coordinates (lat/lng) are not yet registered for the matching spots. Pins will appear here as coordinates are added.",
       mapPartialCoords: (shown, total) => `Showing ${shown} of ${total} matching spots on the map`,
       mapUnavailable: "Could not load the map. Please check your connection or switch to List view.",
+      mapLocateBtn: "Show my location",
+      mapYouAreHere: "You are here",
+      mapLocateError: "Could not get your location. Please check your location settings.",
+      mapLocateUnsupported: "Geolocation is not supported in this browser.",
       authTitle: "Hamuya Guests Only",
       authDesc: "This guide is exclusively for Hamuya Guesthouse guests. Please scan the QR code posted inside the guesthouse to unlock.",
       authPromoExpiredTitle: "Your 72-Hour Free Trial Has Ended.",
@@ -462,6 +474,10 @@
       mapNoCoords: "현재 필터에 해당하는 스팟의 위치 좌표(위도·경도)가 아직 등록되지 않았습니다. 좌표가 추가되면 지도에 핀이 표시됩니다.",
       mapPartialCoords: (shown, total) => `총 ${total}곳 중 위치 정보가 등록된 ${shown}곳을 지도에 표시 중`,
       mapUnavailable: "지도를 불러올 수 없습니다. 네트워크 상태를 확인하거나 목록 보기를 이용해 주세요.",
+      mapLocateBtn: "현재 위치 보기",
+      mapYouAreHere: "현재 위치",
+      mapLocateError: "현재 위치를 가져올 수 없습니다. 위치 정보 설정을 확인해 주세요.",
+      mapLocateUnsupported: "이 브라우저에서는 위치 정보를 사용할 수 없습니다.",
       authTitle: "하무야 투숙객 전용 가이드",
       authDesc: "하무야 투숙객 전용 안내 페이지입니다. 숙소 내부에 게시된 QR 코드를 스캔하여 이용해 주세요.",
       authPromoExpiredTitle: "72시간 무료 체험 기간이 종료되었습니다.",
@@ -506,6 +522,10 @@
   let mapInstance = null;
   let spotMarkersLayer = null;
   let homeMarker = null;
+  let userLocationMarker = null;
+  let userAccuracyCircle = null;
+  let isLocatingUser = false;
+  let locateToastTimer = null;
   let highlightTimer = null;
   let spotMarkersById = new Map();
   let pendingMapFocusSpotId = null;
@@ -550,6 +570,8 @@
     viewLabelMap: document.getElementById("view-label-map"),
     mapSection: document.getElementById("map-section"),
     mapBackToListBtn: document.getElementById("map-back-to-list-btn"),
+    mapLocateBtn: document.getElementById("map-locate-btn"),
+    mapLocateToast: document.getElementById("map-locate-toast"),
     spotsMap: document.getElementById("spots-map"),
     legendHomeLabel: document.getElementById("legend-home-label"),
     legendPickLabel: document.getElementById("legend-pick-label"),
@@ -2166,9 +2188,120 @@
     return true;
   }
 
+  function showMapLocateToast(message) {
+    if (!dom.mapLocateToast) return;
+    dom.mapLocateToast.textContent = message;
+    dom.mapLocateToast.hidden = false;
+    if (locateToastTimer) window.clearTimeout(locateToastTimer);
+    locateToastTimer = window.setTimeout(() => {
+      if (dom.mapLocateToast) dom.mapLocateToast.hidden = true;
+    }, 4500);
+  }
+
+  function updateUserLocationPopup() {
+    if (!userLocationMarker) return;
+    const t = I18N[state.lang];
+    const wrap = document.createElement("div");
+    wrap.className = "map-popup";
+    const titleEl = document.createElement("h3");
+    titleEl.className = "map-popup-title";
+    titleEl.textContent = `📍 ${t.mapYouAreHere}`;
+    wrap.appendChild(titleEl);
+    userLocationMarker.bindPopup(wrap, { maxWidth: 180 });
+  }
+
+  function locateUserOnMap() {
+    if (isPromoAccess() || isLocatingUser) return;
+    const t = I18N[state.lang];
+    if (!ensureMapInitialized()) return;
+
+    if (!navigator.geolocation || typeof navigator.geolocation.getCurrentPosition !== "function") {
+      showMapLocateToast(t.mapLocateUnsupported);
+      return;
+    }
+
+    isLocatingUser = true;
+    if (dom.mapLocateBtn) {
+      dom.mapLocateBtn.classList.add("is-loading");
+      dom.mapLocateBtn.disabled = true;
+    }
+    if (dom.mapLocateToast) dom.mapLocateToast.hidden = true;
+
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        isLocatingUser = false;
+        if (dom.mapLocateBtn) {
+          dom.mapLocateBtn.classList.remove("is-loading");
+          dom.mapLocateBtn.classList.add("is-active");
+          dom.mapLocateBtn.disabled = false;
+        }
+        if (!mapInstance) return;
+
+        const lat = position.coords.latitude;
+        const lng = position.coords.longitude;
+        const rawAccuracy = Number(position.coords.accuracy);
+        const radius = Number.isFinite(rawAccuracy)
+          ? Math.min(Math.max(rawAccuracy, 12), 200)
+          : 25;
+
+        if (!userAccuracyCircle) {
+          userAccuracyCircle = window.L.circle([lat, lng], {
+            radius,
+            color: "#1A73E8",
+            weight: 1,
+            opacity: 0.35,
+            fillColor: "#4285F4",
+            fillOpacity: 0.14,
+            interactive: false,
+          }).addTo(mapInstance);
+        } else {
+          userAccuracyCircle.setLatLng([lat, lng]);
+          userAccuracyCircle.setRadius(radius);
+        }
+
+        if (!userLocationMarker) {
+          const userIcon = window.L.divIcon({
+            className: "user-location-pin",
+            html: '<div class="user-location-dot" aria-hidden="true"></div>',
+            iconSize: [18, 18],
+            iconAnchor: [9, 9],
+            popupAnchor: [0, -10],
+          });
+          userLocationMarker = window.L.marker([lat, lng], {
+            icon: userIcon,
+            zIndexOffset: 600,
+          }).addTo(mapInstance);
+        } else {
+          userLocationMarker.setLatLng([lat, lng]);
+        }
+
+        updateUserLocationPopup();
+        const targetZoom = Math.max(mapInstance.getZoom(), 16);
+        mapInstance.flyTo([lat, lng], targetZoom, { duration: 0.7 });
+      },
+      () => {
+        isLocatingUser = false;
+        if (dom.mapLocateBtn) {
+          dom.mapLocateBtn.classList.remove("is-loading");
+          dom.mapLocateBtn.disabled = false;
+        }
+        showMapLocateToast(I18N[state.lang].mapLocateError);
+      },
+      {
+        enableHighAccuracy: true,
+        timeout: 10000,
+        maximumAge: 30000,
+      }
+    );
+  }
+
   function renderMapView(filtered) {
     const t = I18N[state.lang];
     if (dom.mapBackToListBtn) dom.mapBackToListBtn.textContent = t.backToList;
+    if (dom.mapLocateBtn) {
+      dom.mapLocateBtn.setAttribute("aria-label", t.mapLocateBtn);
+      dom.mapLocateBtn.setAttribute("title", t.mapLocateBtn);
+    }
     if (dom.legendHomeLabel) dom.legendHomeLabel.textContent = t.legendHome;
     if (dom.legendPickLabel) dom.legendPickLabel.textContent = t.legendPick;
     if (dom.legendSpotLabel) dom.legendSpotLabel.textContent = t.legendSpot;
@@ -2195,6 +2328,7 @@
       homeWrap.appendChild(hDesc);
       homeMarker.bindPopup(homeWrap, { maxWidth: 230 });
     }
+    updateUserLocationPopup();
 
     spotMarkersLayer.clearLayers();
     spotMarkersById = new Map();
@@ -2496,6 +2630,9 @@
 
     if (dom.mapBackToListBtn) {
       dom.mapBackToListBtn.addEventListener("click", returnToListFromMap);
+    }
+    if (dom.mapLocateBtn) {
+      dom.mapLocateBtn.addEventListener("click", locateUserOnMap);
     }
 
     document.addEventListener("visibilitychange", () => {

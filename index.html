@@ -161,7 +161,25 @@
         <div class="map-toolbar">
           <button type="button" id="map-back-to-list-btn" class="map-back-btn">← リストに戻る</button>
         </div>
-        <div id="spots-map" class="spots-map"></div>
+        <div class="spots-map-wrap">
+          <div id="spots-map" class="spots-map"></div>
+          <button
+            type="button"
+            id="map-locate-btn"
+            class="map-locate-btn"
+            aria-label="現在地を表示"
+            title="現在地を表示"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4"></circle>
+              <line x1="12" y1="2" x2="12" y2="6"></line>
+              <line x1="12" y1="18" x2="12" y2="22"></line>
+              <line x1="2" y1="12" x2="6" y2="12"></line>
+              <line x1="18" y1="12" x2="22" y2="12"></line>
+            </svg>
+          </button>
+          <div id="map-locate-toast" class="map-locate-toast" role="status" aria-live="polite" hidden></div>
+        </div>
         <div class="map-legend" aria-hidden="true">
           <span class="map-legend-item"><span class="legend-dot legend-home">🏠</span><span id="legend-home-label">はむ家</span></span>
           <span class="map-legend-item"><span class="legend-dot legend-pick">★</span><span id="legend-pick-label">はむ家推し</span></span>
