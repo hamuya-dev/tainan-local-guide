@@ -27,6 +27,7 @@
       --text-secondary: #5F534A;
       --text-muted: #7C6D61;
       --primary: #C84B31;
+      --primary-dark: #A53B24;
       --primary-soft: #FDEEE9;
       --font-sans: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "PingFang TC", "Noto Sans TC", "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     }
@@ -35,6 +36,10 @@
     *::before,
     *::after {
       box-sizing: border-box;
+    }
+
+    [hidden] {
+      display: none !important;
     }
 
     html,
@@ -81,6 +86,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
+      touch-action: manipulation;
     }
 
     .qr-svg {
@@ -103,7 +109,11 @@
       align-items: center;
       justify-content: center;
       box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
-      pointer-events: none;
+      pointer-events: auto;
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
     }
 
     .qr-logo {
@@ -111,6 +121,9 @@
       width: 100%;
       height: 100%;
       object-fit: contain;
+      pointer-events: none;
+      user-select: none;
+      -webkit-user-drag: none;
     }
 
     .titles {
@@ -165,6 +178,145 @@
       line-height: 1.45;
     }
 
+    /* Hidden Staff Stay-Length Modal */
+    .staff-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .staff-modal-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(25, 18, 14, 0.56);
+    }
+
+    .staff-modal-sheet {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 340px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 22px 20px 20px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.22);
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .staff-modal-title {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .staff-field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .staff-label {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .staff-input-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .staff-input {
+      width: 100%;
+      font-family: inherit;
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--text);
+      background: #FFFDF9;
+      border: 1.5px solid #DDD0C0;
+      border-radius: 12px;
+      padding: 10px 14px;
+      text-align: center;
+    }
+
+    .staff-input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(200, 75, 49, 0.16);
+    }
+
+    .staff-unit {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .staff-preview {
+      margin: 0;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--primary-dark);
+      background: var(--primary-soft);
+      border-radius: 10px;
+      padding: 8px 10px;
+      line-height: 1.45;
+    }
+
+    .staff-note {
+      margin: 0;
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    .staff-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 2px;
+    }
+
+    .staff-btn {
+      appearance: none;
+      border-radius: 12px;
+      min-height: 44px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      border: none;
+      transition: background-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .staff-btn:active {
+      transform: scale(0.98);
+    }
+
+    .staff-btn-cancel {
+      background: #F4EDE3;
+      color: var(--text-secondary);
+    }
+
+    .staff-btn-apply {
+      background: var(--primary);
+      color: #FFFFFF;
+    }
+
+    .staff-btn-apply:hover {
+      background: var(--primary-dark);
+    }
+
     @media (max-height: 700px) {
       .qr-card {
         padding: 18px 22px;
@@ -191,11 +343,11 @@
 <body>
   <main class="qr-card" aria-label="はむ家 台南ローカルガイド QRコード">
     <div class="qr-frame" role="img" aria-label="QR code for Hamuya Tainan Local Guide">
-      <svg class="qr-svg" viewBox="0 0 49 49" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <svg id="qr-svg" class="qr-svg" viewBox="0 0 49 49" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
         <rect width="49" height="49" fill="#FFFFFF"/>
-        <path d="M4,4h7v1h-7zM18,4h1v1h-1zM21,4h1v1h-1zM23,4h1v1h-1zM26,4h1v1h-1zM29,4h1v1h-1zM31,4h3v1h-3zM38,4h7v1h-7zM4,5h1v1h-1zM10,5h1v1h-1zM12,5h6v1h-6zM19,5h3v1h-3zM25,5h1v1h-1zM27,5h4v1h-4zM32,5h2v1h-2zM35,5h1v1h-1zM38,5h1v1h-1zM44,5h1v1h-1zM4,6h1v1h-1zM6,6h3v1h-3zM10,6h1v1h-1zM16,6h1v1h-1zM19,6h1v1h-1zM25,6h2v1h-2zM30,6h2v1h-2zM35,6h1v1h-1zM38,6h1v1h-1zM40,6h3v1h-3zM44,6h1v1h-1zM4,7h1v1h-1zM6,7h3v1h-3zM10,7h1v1h-1zM15,7h2v1h-2zM18,7h1v1h-1zM20,7h6v1h-6zM27,7h2v1h-2zM32,7h3v1h-3zM38,7h1v1h-1zM40,7h3v1h-3zM44,7h1v1h-1zM4,8h1v1h-1zM6,8h3v1h-3zM10,8h1v1h-1zM13,8h1v1h-1zM15,8h8v1h-8zM24,8h1v1h-1zM29,8h1v1h-1zM31,8h1v1h-1zM34,8h1v1h-1zM38,8h1v1h-1zM40,8h3v1h-3zM44,8h1v1h-1zM4,9h1v1h-1zM10,9h1v1h-1zM12,9h1v1h-1zM15,9h1v1h-1zM18,9h4v1h-4zM25,9h1v1h-1zM27,9h2v1h-2zM32,9h2v1h-2zM35,9h2v1h-2zM38,9h1v1h-1zM44,9h1v1h-1zM4,10h7v1h-7zM12,10h1v1h-1zM14,10h1v1h-1zM16,10h1v1h-1zM18,10h1v1h-1zM20,10h1v1h-1zM22,10h1v1h-1zM24,10h1v1h-1zM26,10h1v1h-1zM28,10h1v1h-1zM30,10h1v1h-1zM32,10h1v1h-1zM34,10h1v1h-1zM36,10h1v1h-1zM38,10h7v1h-7zM12,11h1v1h-1zM14,11h1v1h-1zM17,11h1v1h-1zM19,11h2v1h-2zM23,11h2v1h-2zM26,11h1v1h-1zM29,11h3v1h-3zM33,11h2v1h-2zM36,11h1v1h-1zM8,12h4v1h-4zM13,12h2v1h-2zM17,12h2v1h-2zM20,12h5v1h-5zM27,12h4v1h-4zM33,12h1v1h-1zM35,12h2v1h-2zM38,12h2v1h-2zM43,12h1v1h-1zM14,13h2v1h-2zM17,13h1v1h-1zM20,13h2v1h-2zM23,13h1v1h-1zM25,13h7v1h-7zM33,13h1v1h-1zM38,13h4v1h-4zM44,13h1v1h-1zM4,14h1v1h-1zM6,14h1v1h-1zM8,14h4v1h-4zM13,14h1v1h-1zM16,14h3v1h-3zM22,14h1v1h-1zM24,14h2v1h-2zM28,14h4v1h-4zM33,14h1v1h-1zM36,14h1v1h-1zM40,14h1v1h-1zM44,14h1v1h-1zM4,15h1v1h-1zM8,15h2v1h-2zM11,15h1v1h-1zM14,15h1v1h-1zM19,15h1v1h-1zM21,15h2v1h-2zM24,15h2v1h-2zM27,15h1v1h-1zM29,15h3v1h-3zM33,15h1v1h-1zM35,15h3v1h-3zM40,15h2v1h-2zM44,15h1v1h-1zM4,16h1v1h-1zM6,16h1v1h-1zM8,16h3v1h-3zM12,16h5v1h-5zM19,16h1v1h-1zM25,16h3v1h-3zM29,16h1v1h-1zM33,16h1v1h-1zM37,16h3v1h-3zM44,16h1v1h-1zM5,17h2v1h-2zM9,17h1v1h-1zM11,17h3v1h-3zM15,17h1v1h-1zM17,17h2v1h-2zM20,17h1v1h-1zM23,17h2v1h-2zM29,17h1v1h-1zM32,17h1v1h-1zM34,17h3v1h-3zM39,17h4v1h-4zM44,17h1v1h-1zM4,18h1v1h-1zM9,18h6v1h-6zM17,18h5v1h-5zM23,18h3v1h-3zM27,18h4v1h-4zM32,18h3v1h-3zM36,18h3v1h-3zM40,18h2v1h-2zM44,18h1v1h-1zM4,19h1v1h-1zM6,19h1v1h-1zM8,19h1v1h-1zM13,19h1v1h-1zM15,19h1v1h-1zM18,19h1v1h-1zM20,19h3v1h-3zM25,19h2v1h-2zM28,19h2v1h-2zM33,19h1v1h-1zM41,19h1v1h-1zM4,20h1v1h-1zM6,20h6v1h-6zM14,20h2v1h-2zM17,20h1v1h-1zM19,20h1v1h-1zM31,20h1v1h-1zM33,20h3v1h-3zM39,20h1v1h-1zM41,20h1v1h-1zM4,21h2v1h-2zM7,21h1v1h-1zM11,21h1v1h-1zM13,21h2v1h-2zM16,21h4v1h-4zM30,21h3v1h-3zM37,21h4v1h-4zM44,21h1v1h-1zM4,22h4v1h-4zM9,22h2v1h-2zM12,22h5v1h-5zM19,22h1v1h-1zM29,22h3v1h-3zM33,22h1v1h-1zM36,22h1v1h-1zM38,22h2v1h-2zM41,22h2v1h-2zM44,22h1v1h-1zM4,23h1v1h-1zM7,23h1v1h-1zM12,23h1v1h-1zM15,23h2v1h-2zM18,23h2v1h-2zM29,23h6v1h-6zM36,23h1v1h-1zM38,23h2v1h-2zM41,23h1v1h-1zM43,23h2v1h-2zM8,24h1v1h-1zM10,24h1v1h-1zM12,24h1v1h-1zM16,24h3v1h-3zM34,24h2v1h-2zM37,24h1v1h-1zM39,24h3v1h-3zM44,24h1v1h-1zM4,25h1v1h-1zM7,25h1v1h-1zM11,25h4v1h-4zM17,25h2v1h-2zM29,25h4v1h-4zM38,25h1v1h-1zM40,25h3v1h-3zM44,25h1v1h-1zM5,26h1v1h-1zM7,26h11v1h-11zM19,26h1v1h-1zM30,26h2v1h-2zM33,26h2v1h-2zM36,26h1v1h-1zM38,26h1v1h-1zM41,26h1v1h-1zM44,26h1v1h-1zM4,27h1v1h-1zM7,27h1v1h-1zM11,27h4v1h-4zM17,27h3v1h-3zM29,27h1v1h-1zM32,27h4v1h-4zM39,27h1v1h-1zM43,27h1v1h-1zM6,28h3v1h-3zM10,28h1v1h-1zM12,28h1v1h-1zM14,28h2v1h-2zM17,28h1v1h-1zM19,28h1v1h-1zM29,28h2v1h-2zM33,28h1v1h-1zM35,28h3v1h-3zM39,28h1v1h-1zM41,28h4v1h-4zM5,29h1v1h-1zM9,29h1v1h-1zM18,29h1v1h-1zM20,29h2v1h-2zM23,29h3v1h-3zM27,29h8v1h-8zM36,29h3v1h-3zM40,29h1v1h-1zM42,29h3v1h-3zM4,30h1v1h-1zM6,30h1v1h-1zM8,30h1v1h-1zM10,30h2v1h-2zM14,30h1v1h-1zM16,30h2v1h-2zM19,30h2v1h-2zM22,30h2v1h-2zM25,30h2v1h-2zM29,30h4v1h-4zM34,30h1v1h-1zM36,30h3v1h-3zM40,30h1v1h-1zM44,30h1v1h-1zM4,31h2v1h-2zM7,31h1v1h-1zM11,31h1v1h-1zM13,31h4v1h-4zM19,31h1v1h-1zM22,31h1v1h-1zM24,31h1v1h-1zM27,31h3v1h-3zM31,31h1v1h-1zM33,31h4v1h-4zM38,31h1v1h-1zM40,31h2v1h-2zM44,31h1v1h-1zM4,32h1v1h-1zM6,32h5v1h-5zM12,32h4v1h-4zM17,32h1v1h-1zM20,32h1v1h-1zM22,32h1v1h-1zM24,32h1v1h-1zM26,32h2v1h-2zM29,32h2v1h-2zM32,32h2v1h-2zM36,32h1v1h-1zM43,32h1v1h-1zM4,33h1v1h-1zM6,33h1v1h-1zM11,33h2v1h-2zM17,33h3v1h-3zM22,33h1v1h-1zM24,33h1v1h-1zM30,33h1v1h-1zM33,33h1v1h-1zM35,33h1v1h-1zM37,33h1v1h-1zM39,33h2v1h-2zM44,33h1v1h-1zM7,34h6v1h-6zM14,34h2v1h-2zM20,34h2v1h-2zM23,34h3v1h-3zM29,34h1v1h-1zM31,34h1v1h-1zM33,34h3v1h-3zM37,34h1v1h-1zM41,34h1v1h-1zM44,34h1v1h-1zM6,35h4v1h-4zM13,35h1v1h-1zM15,35h1v1h-1zM17,35h1v1h-1zM19,35h1v1h-1zM21,35h1v1h-1zM23,35h1v1h-1zM28,35h1v1h-1zM31,35h7v1h-7zM41,35h1v1h-1zM43,35h1v1h-1zM4,36h2v1h-2zM9,36h5v1h-5zM16,36h2v1h-2zM24,36h3v1h-3zM28,36h1v1h-1zM33,36h1v1h-1zM36,36h5v1h-5zM43,36h2v1h-2zM12,37h1v1h-1zM15,37h3v1h-3zM21,37h4v1h-4zM28,37h1v1h-1zM31,37h6v1h-6zM40,37h1v1h-1zM44,37h1v1h-1zM4,38h7v1h-7zM12,38h1v1h-1zM16,38h1v1h-1zM20,38h2v1h-2zM24,38h1v1h-1zM26,38h2v1h-2zM29,38h1v1h-1zM31,38h2v1h-2zM34,38h3v1h-3zM38,38h1v1h-1zM40,38h2v1h-2zM44,38h1v1h-1zM4,39h1v1h-1zM10,39h1v1h-1zM12,39h6v1h-6zM19,39h4v1h-4zM24,39h1v1h-1zM26,39h2v1h-2zM29,39h4v1h-4zM35,39h2v1h-2zM40,39h1v1h-1zM43,39h1v1h-1zM4,40h1v1h-1zM6,40h3v1h-3zM10,40h1v1h-1zM12,40h1v1h-1zM14,40h3v1h-3zM18,40h1v1h-1zM22,40h1v1h-1zM25,40h1v1h-1zM27,40h1v1h-1zM29,40h4v1h-4zM35,40h7v1h-7zM43,40h2v1h-2zM4,41h1v1h-1zM6,41h3v1h-3zM10,41h1v1h-1zM14,41h1v1h-1zM17,41h5v1h-5zM23,41h1v1h-1zM25,41h1v1h-1zM27,41h8v1h-8zM36,41h1v1h-1zM39,41h1v1h-1zM44,41h1v1h-1zM4,42h1v1h-1zM6,42h3v1h-3zM10,42h1v1h-1zM15,42h3v1h-3zM20,42h2v1h-2zM24,42h2v1h-2zM28,42h1v1h-1zM30,42h2v1h-2zM33,42h1v1h-1zM35,42h1v1h-1zM37,42h1v1h-1zM42,42h3v1h-3zM4,43h1v1h-1zM10,43h1v1h-1zM16,43h4v1h-4zM22,43h5v1h-5zM28,43h4v1h-4zM33,43h4v1h-4zM38,43h2v1h-2zM41,43h4v1h-4zM4,44h7v1h-7zM13,44h3v1h-3zM17,44h3v1h-3zM24,44h1v1h-1zM26,44h3v1h-3zM30,44h1v1h-1zM33,44h1v1h-1zM36,44h2v1h-2zM39,44h5v1h-5z" fill="#000000"/>
+        <path id="qr-path" d="" fill="#000000"/>
       </svg>
-      <div class="qr-logo-wrap" aria-hidden="true">
+      <div id="qr-logo-trigger" class="qr-logo-wrap" aria-hidden="true">
         <img class="qr-logo" src="./icons/logo.png" alt="">
       </div>
     </div>
@@ -212,12 +364,586 @@
     </div>
   </main>
 
+  <!-- Hidden Staff Stay-Length Modal (Opened by double-tapping center logo) -->
+  <div id="staff-modal" class="staff-modal" role="dialog" aria-modal="true" aria-labelledby="staff-modal-title" hidden>
+    <div class="staff-modal-backdrop" data-close-staff-modal></div>
+    <form id="staff-form" class="staff-modal-sheet" novalidate>
+      <h2 id="staff-modal-title" class="staff-modal-title">滞在泊数の設定（スタッフ用）</h2>
+      <div class="staff-field">
+        <label for="nights-input" class="staff-label">宿泊日数（1〜90泊）</label>
+        <div class="staff-input-row">
+          <input
+            type="number"
+            id="nights-input"
+            class="staff-input"
+            inputmode="numeric"
+            min="1"
+            max="90"
+            value="2"
+            required
+          >
+          <span class="staff-unit">泊</span>
+        </div>
+      </div>
+      <p id="staff-preview" class="staff-preview"></p>
+      <p class="staff-note">※ 適用から3分後に自動でデフォルト（2泊）のQRコードへ戻ります。</p>
+      <div class="staff-actions">
+        <button type="button" id="staff-close-btn" class="staff-btn staff-btn-cancel" data-close-staff-modal>閉じる</button>
+        <button type="submit" id="staff-apply-btn" class="staff-btn staff-btn-apply">適用</button>
+      </div>
+    </form>
+  </div>
+
   <script>
-    if ("serviceWorker" in navigator) {
-      window.addEventListener("load", function () {
-        navigator.serviceWorker.register("./sw.js").catch(function () {});
+    (function () {
+      "use strict";
+
+      var BASE_GUIDE_URL = "https://guide.hamuguesthouse.com/";
+      var DEFAULT_NIGHTS = 2;
+      var MIN_NIGHTS = 1;
+      var MAX_NIGHTS = 90;
+      var AUTO_RESET_MS = 3 * 60 * 1000;
+      var TAIPEI_OFFSET_MS = 8 * 60 * 60 * 1000;
+      var TOKEN_SALT = "hamuya-tainan-2026-stay-v1";
+      var TOKEN_XOR_MASK = 0x5A3C96E1;
+
+      var currentNights = DEFAULT_NIGHTS;
+      var autoResetTimer = null;
+      var lastRenderedDayKey = "";
+
+      // --- Shared Stay Token Encoding (matches app.js decoder) ---
+      function fnv1a32(str, seed) {
+        var h = seed >>> 0;
+        for (var i = 0; i < str.length; i++) {
+          h ^= str.charCodeAt(i);
+          h = Math.imul(h, 0x01000193) >>> 0;
+        }
+        h ^= h >>> 16;
+        h = Math.imul(h, 0x85EBCA6B) >>> 0;
+        h ^= h >>> 13;
+        h = Math.imul(h, 0xC2B2AE35) >>> 0;
+        h ^= h >>> 16;
+        return h >>> 0;
+      }
+
+      function computeStayUntilTaipei(nights, nowMs) {
+        var taipei = new Date(nowMs + TAIPEI_OFFSET_MS);
+        var y = taipei.getUTCFullYear();
+        var m = taipei.getUTCMonth();
+        var d = taipei.getUTCDate();
+        var utcMs = Date.UTC(y, m, d + nights, 23, 59, 59, 999) - TAIPEI_OFFSET_MS;
+        var outTaipei = new Date(utcMs + TAIPEI_OFFSET_MS);
+        return {
+          utcMs: utcMs,
+          utcSec: Math.floor(utcMs / 1000),
+          label:
+            outTaipei.getUTCFullYear() + "/" +
+            String(outTaipei.getUTCMonth() + 1).padStart(2, "0") + "/" +
+            String(outTaipei.getUTCDate()).padStart(2, "0") + " 23:59",
+        };
+      }
+
+      function getTaipeiDayKey(nowMs) {
+        var taipei = new Date(nowMs + TAIPEI_OFFSET_MS);
+        return (
+          taipei.getUTCFullYear() + "-" +
+          (taipei.getUTCMonth() + 1) + "-" +
+          taipei.getUTCDate()
+        );
+      }
+
+      function encodeStayToken(stayUntilSec) {
+        var sec = stayUntilSec >>> 0;
+        var masked = (sec ^ TOKEN_XOR_MASK) >>> 0;
+        var macA = fnv1a32(TOKEN_SALT + ":" + sec + ":a", 0x811C9DC5);
+        var macB = fnv1a32(sec + ":" + TOKEN_SALT + ":b", 0x9E3779B1);
+        var bytes = new Uint8Array(9);
+        bytes[0] = (masked >>> 24) & 0xFF;
+        bytes[1] = (masked >>> 16) & 0xFF;
+        bytes[2] = (masked >>> 8) & 0xFF;
+        bytes[3] = masked & 0xFF;
+        bytes[4] = (macA >>> 24) & 0xFF;
+        bytes[5] = (macA >>> 16) & 0xFF;
+        bytes[6] = (macA >>> 8) & 0xFF;
+        bytes[7] = macA & 0xFF;
+        bytes[8] = (macB >>> 24) & 0xFF;
+        var bin = "";
+        for (var i = 0; i < bytes.length; i++) {
+          bin += String.fromCharCode(bytes[i]);
+        }
+        return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+      }
+
+      // --- Self-Contained ISO/IEC 18004 QR Code Generator (Byte Mode, Level H, Versions 4-10) ---
+      var QR_H_SPECS = {
+        4:  { size: 33, totalData: 36,  ecPerBlock: 16, blocks: [[4, 9]],           align: [6, 26] },
+        5:  { size: 37, totalData: 46,  ecPerBlock: 22, blocks: [[2, 11], [2, 12]], align: [6, 30] },
+        6:  { size: 41, totalData: 60,  ecPerBlock: 28, blocks: [[4, 15]],          align: [6, 34] },
+        7:  { size: 45, totalData: 66,  ecPerBlock: 26, blocks: [[4, 13], [1, 14]], align: [6, 22, 38] },
+        8:  { size: 49, totalData: 86,  ecPerBlock: 26, blocks: [[4, 14], [2, 15]], align: [6, 24, 42] },
+        9:  { size: 53, totalData: 100, ecPerBlock: 24, blocks: [[4, 12], [4, 13]], align: [6, 26, 46] },
+        10: { size: 57, totalData: 122, ecPerBlock: 28, blocks: [[6, 15], [2, 16]], align: [6, 28, 50] },
+      };
+
+      var GF_EXP = new Uint8Array(512);
+      var GF_LOG = new Uint8Array(256);
+      (function initGF() {
+        var x = 1;
+        for (var i = 0; i < 255; i++) {
+          GF_EXP[i] = x;
+          GF_LOG[x] = i;
+          x <<= 1;
+          if (x & 0x100) x ^= 0x11D;
+        }
+        for (var j = 255; j < 512; j++) {
+          GF_EXP[j] = GF_EXP[j - 255];
+        }
+      })();
+
+      function gfMul(a, b) {
+        if (a === 0 || b === 0) return 0;
+        return GF_EXP[GF_LOG[a] + GF_LOG[b]];
+      }
+
+      function rsGenPoly(degree) {
+        var poly = [1];
+        for (var i = 0; i < degree; i++) {
+          var next = new Array(poly.length + 1).fill(0);
+          var factor = GF_EXP[i];
+          for (var j = 0; j < poly.length; j++) {
+            next[j] ^= poly[j];
+            next[j + 1] ^= gfMul(poly[j], factor);
+          }
+          poly = next;
+        }
+        return poly;
+      }
+
+      function rsRemainder(data, ecLen) {
+        var gen = rsGenPoly(ecLen);
+        var rem = new Uint8Array(ecLen);
+        for (var i = 0; i < data.length; i++) {
+          var factor = data[i] ^ rem[0];
+          for (var j = 0; j < ecLen - 1; j++) {
+            rem[j] = rem[j + 1] ^ gfMul(gen[j + 1], factor);
+          }
+          rem[ecLen - 1] = gfMul(gen[ecLen], factor);
+        }
+        return rem;
+      }
+
+      function formatInfoBits(mask) {
+        // Level H indicator = 10 (binary) = 2
+        var data = (2 << 3) | mask;
+        var rem = data;
+        for (var i = 0; i < 10; i++) {
+          rem = (rem << 1) ^ ((rem >>> 9) * 0x537);
+        }
+        return (((data << 10) | rem) ^ 0x5412) & 0x7FFF;
+      }
+
+      function versionInfoBits(ver) {
+        var rem = ver;
+        for (var i = 0; i < 12; i++) {
+          rem = (rem << 1) ^ ((rem >>> 11) * 0x1F25);
+        }
+        return (ver << 12) | rem;
+      }
+
+      function generateQrMatrix(text) {
+        var rawBytes = new TextEncoder().encode(text);
+        var version = 0;
+        for (var v = 4; v <= 10; v++) {
+          // Byte mode header: 4 bits mode + 8 bits length (versions 1-9) or 16 bits (v10)
+          var headerBits = v <= 9 ? 12 : 20;
+          if (headerBits + rawBytes.length * 8 <= QR_H_SPECS[v].totalData * 8) {
+            version = v;
+            break;
+          }
+        }
+        if (!version) throw new Error("QR payload too long");
+
+        var spec = QR_H_SPECS[version];
+        var bits = [];
+        function pushBits(val, len) {
+          for (var i = len - 1; i >= 0; i--) bits.push((val >>> i) & 1);
+        }
+        pushBits(0x4, 4); // Byte mode
+        pushBits(rawBytes.length, version <= 9 ? 8 : 16);
+        for (var b = 0; b < rawBytes.length; b++) pushBits(rawBytes[b], 8);
+        var maxBits = spec.totalData * 8;
+        var termLen = Math.min(4, maxBits - bits.length);
+        for (var t = 0; t < termLen; t++) bits.push(0);
+        while (bits.length % 8 !== 0) bits.push(0);
+        var padByte = 0xEC;
+        while (bits.length < maxBits) {
+          pushBits(padByte, 8);
+          padByte = padByte === 0xEC ? 0x11 : 0xEC;
+        }
+
+        var dataBytes = new Uint8Array(spec.totalData);
+        for (var bi = 0; bi < spec.totalData; bi++) {
+          var val = 0;
+          for (var k = 0; k < 8; k++) val = (val << 1) | bits[bi * 8 + k];
+          dataBytes[bi] = val;
+        }
+
+        // Split into RS blocks & interleave
+        var dataBlocks = [];
+        var ecBlocks = [];
+        var offset = 0;
+        var maxDataLen = 0;
+        for (var g = 0; g < spec.blocks.length; g++) {
+          var count = spec.blocks[g][0];
+          var len = spec.blocks[g][1];
+          if (len > maxDataLen) maxDataLen = len;
+          for (var c = 0; c < count; c++) {
+            var slice = dataBytes.subarray(offset, offset + len);
+            offset += len;
+            dataBlocks.push(slice);
+            ecBlocks.push(rsRemainder(slice, spec.ecPerBlock));
+          }
+        }
+
+        var codewords = [];
+        for (var di = 0; di < maxDataLen; di++) {
+          for (var dbi = 0; dbi < dataBlocks.length; dbi++) {
+            if (di < dataBlocks[dbi].length) codewords.push(dataBlocks[dbi][di]);
+          }
+        }
+        for (var ei = 0; ei < spec.ecPerBlock; ei++) {
+          for (var ebi = 0; ebi < ecBlocks.length; ebi++) {
+            codewords.push(ecBlocks[ebi][ei]);
+          }
+        }
+
+        var size = spec.size;
+        var modules = Array.from({ length: size }, function () { return new Uint8Array(size); });
+        var isFunc = Array.from({ length: size }, function () { return new Uint8Array(size); });
+
+        function setFunc(r, c, dark) {
+          if (r < 0 || r >= size || c < 0 || c >= size) return;
+          modules[r][c] = dark ? 1 : 0;
+          isFunc[r][c] = 1;
+        }
+
+        function drawFinder(r0, c0) {
+          for (var dr = -1; dr <= 7; dr++) {
+            for (var dc = -1; dc <= 7; dc++) {
+              var r = r0 + dr, c = c0 + dc;
+              if (r < 0 || r >= size || c < 0 || c >= size) continue;
+              var dist = Math.max(Math.abs(dr - 3), Math.abs(dc - 3));
+              setFunc(r, c, dist !== 2 && dist !== 4);
+            }
+          }
+        }
+
+        drawFinder(0, 0);
+        drawFinder(0, size - 7);
+        drawFinder(size - 7, 0);
+
+        // Timing patterns
+        for (var i = 0; i < size; i++) {
+          if (!isFunc[6][i]) setFunc(6, i, i % 2 === 0);
+          if (!isFunc[i][6]) setFunc(i, 6, i % 2 === 0);
+        }
+
+        // Alignment patterns
+        var align = spec.align;
+        for (var ai = 0; ai < align.length; ai++) {
+          for (var aj = 0; aj < align.length; aj++) {
+            if (
+              (ai === 0 && aj === 0) ||
+              (ai === 0 && aj === align.length - 1) ||
+              (ai === align.length - 1 && aj === 0)
+            ) continue;
+            var ar = align[ai], ac = align[aj];
+            for (var dr = -2; dr <= 2; dr++) {
+              for (var dc = -2; dc <= 2; dc++) {
+                setFunc(ar + dr, ac + dc, Math.max(Math.abs(dr), Math.abs(dc)) !== 1);
+              }
+            }
+          }
+        }
+
+        // Reserve format info & dark module
+        for (var f = 0; f <= 8; f++) {
+          if (f !== 6) {
+            isFunc[8][f] = 1;
+            isFunc[f][8] = 1;
+          }
+        }
+        for (var f2 = 0; f2 < 8; f2++) {
+          isFunc[8][size - 1 - f2] = 1;
+          isFunc[size - 1 - f2][8] = 1;
+        }
+        setFunc(size - 8, 8, true);
+
+        // Version info (v7+)
+        if (version >= 7) {
+          var vBits = versionInfoBits(version);
+          for (var vi = 0; vi < 18; vi++) {
+            var vBit = ((vBits >>> vi) & 1) === 1;
+            var vr = Math.floor(vi / 3);
+            var vc = size - 11 + (vi % 3);
+            setFunc(vr, vc, vBit);
+            setFunc(vc, vr, vBit);
+          }
+        }
+
+        // Place data bits (zigzag upward/downward right-to-left)
+        var bitIdx = 0;
+        var totalBits = codewords.length * 8;
+        for (var right = size - 1; right >= 1; right -= 2) {
+          if (right === 6) right = 5;
+          var upward = ((right + 1) & 2) === 0;
+          for (var vert = 0; vert < size; vert++) {
+            var row = upward ? size - 1 - vert : vert;
+            for (var colOff = 0; colOff < 2; colOff++) {
+              var col = right - colOff;
+              if (!isFunc[row][col]) {
+                var bit = 0;
+                if (bitIdx < totalBits) {
+                  bit = (codewords[bitIdx >>> 3] >>> (7 - (bitIdx & 7))) & 1;
+                }
+                modules[row][col] = bit;
+                bitIdx++;
+              }
+            }
+          }
+        }
+
+        function maskBit(m, r, c) {
+          switch (m) {
+            case 0: return (r + c) % 2 === 0;
+            case 1: return r % 2 === 0;
+            case 2: return c % 3 === 0;
+            case 3: return (r + c) % 3 === 0;
+            case 4: return (Math.floor(r / 2) + Math.floor(c / 3)) % 2 === 0;
+            case 5: return ((r * c) % 2) + ((r * c) % 3) === 0;
+            case 6: return (((r * c) % 2) + ((r * c) % 3)) % 2 === 0;
+            default: return (((r + c) % 2) + ((r * c) % 3)) % 2 === 0;
+          }
+        }
+
+        function applyFormat(mat, m) {
+          var fb = formatInfoBits(m);
+          for (var i = 0; i <= 5; i++) mat[8][i] = (fb >>> i) & 1;
+          mat[8][7] = (fb >>> 6) & 1;
+          mat[8][8] = (fb >>> 7) & 1;
+          mat[7][8] = (fb >>> 8) & 1;
+          for (var j = 9; j < 15; j++) mat[14 - j][8] = (fb >>> j) & 1;
+          for (var k = 0; k < 8; k++) mat[8][size - 1 - k] = (fb >>> k) & 1;
+          for (var l = 8; l < 15; l++) mat[size - 15 + l][8] = (fb >>> l) & 1;
+          mat[size - 8][8] = 1;
+        }
+
+        function calcPenalty(mat) {
+          var penalty = 0;
+          var darkCount = 0;
+          for (var r = 0; r < size; r++) {
+            var runColor = mat[r][0], runLen = 1;
+            if (mat[r][0]) darkCount++;
+            for (var c = 1; c < size; c++) {
+              if (mat[r][c]) darkCount++;
+              if (mat[r][c] === runColor) {
+                runLen++;
+                if (runLen === 5) penalty += 3;
+                else if (runLen > 5) penalty += 1;
+              } else {
+                runColor = mat[r][c];
+                runLen = 1;
+              }
+            }
+          }
+          for (var c2 = 0; c2 < size; c2++) {
+            var rc2 = mat[0][c2], rl2 = 1;
+            for (var r2 = 1; r2 < size; r2++) {
+              if (mat[r2][c2] === rc2) {
+                rl2++;
+                if (rl2 === 5) penalty += 3;
+                else if (rl2 > 5) penalty += 1;
+              } else {
+                rc2 = mat[r2][c2];
+                rl2 = 1;
+              }
+            }
+          }
+          for (var r3 = 0; r3 < size - 1; r3++) {
+            for (var c3 = 0; c3 < size - 1; c3++) {
+              var v = mat[r3][c3];
+              if (v === mat[r3][c3 + 1] && v === mat[r3 + 1][c3] && v === mat[r3 + 1][c3 + 1]) {
+                penalty += 3;
+              }
+            }
+          }
+          var pct = Math.floor(Math.abs((darkCount * 20) / (size * size) - 10));
+          penalty += pct * 10;
+          return penalty;
+        }
+
+        var bestMat = null;
+        var bestPenalty = Infinity;
+        for (var m = 0; m < 8; m++) {
+          var cand = modules.map(function (row, r) {
+            var copy = new Uint8Array(size);
+            for (var c = 0; c < size; c++) {
+              copy[c] = isFunc[r][c] ? row[c] : (row[c] ^ (maskBit(m, r, c) ? 1 : 0));
+            }
+            return copy;
+          });
+          applyFormat(cand, m);
+          var pen = calcPenalty(cand);
+          if (pen < bestPenalty) {
+            bestPenalty = pen;
+            bestMat = cand;
+          }
+        }
+        return bestMat;
+      }
+
+      function renderQrSvg(url) {
+        var mat = generateQrMatrix(url);
+        var size = mat.length;
+        var quiet = 4;
+        var full = size + quiet * 2;
+        var parts = [];
+        for (var r = 0; r < size; r++) {
+          var c = 0;
+          while (c < size) {
+            if (!mat[r][c]) {
+              c++;
+              continue;
+            }
+            var start = c;
+            while (c < size && mat[r][c]) c++;
+            parts.push("M" + (start + quiet) + "," + (r + quiet) + "h" + (c - start) + "v1h-" + (c - start) + "z");
+          }
+        }
+        var svg = document.getElementById("qr-svg");
+        var path = document.getElementById("qr-path");
+        svg.setAttribute("viewBox", "0 0 " + full + " " + full);
+        var bgRect = svg.querySelector("rect");
+        if (bgRect) {
+          bgRect.setAttribute("width", String(full));
+          bgRect.setAttribute("height", String(full));
+        }
+        path.setAttribute("d", parts.join(""));
+      }
+
+      function clampNights(raw) {
+        var n = parseInt(String(raw), 10);
+        if (!Number.isFinite(n)) return DEFAULT_NIGHTS;
+        return Math.max(MIN_NIGHTS, Math.min(MAX_NIGHTS, n));
+      }
+
+      function updateQrForNights(nights) {
+        var nowMs = Date.now();
+        currentNights = clampNights(nights);
+        lastRenderedDayKey = getTaipeiDayKey(nowMs);
+        var stay = computeStayUntilTaipei(currentNights, nowMs);
+        var token = encodeStayToken(stay.utcSec);
+        var url = BASE_GUIDE_URL + "?g=" + token;
+        renderQrSvg(url);
+      }
+
+      function scheduleAutoReset() {
+        if (autoResetTimer) {
+          clearTimeout(autoResetTimer);
+          autoResetTimer = null;
+        }
+        if (currentNights !== DEFAULT_NIGHTS) {
+          autoResetTimer = setTimeout(function () {
+            autoResetTimer = null;
+            updateQrForNights(DEFAULT_NIGHTS);
+          }, AUTO_RESET_MS);
+        }
+      }
+
+      // --- Hidden Staff Modal (Double-Tap Logo Trigger) ---
+      var logoTrigger = document.getElementById("qr-logo-trigger");
+      var staffModal = document.getElementById("staff-modal");
+      var staffForm = document.getElementById("staff-form");
+      var nightsInput = document.getElementById("nights-input");
+      var staffPreview = document.getElementById("staff-preview");
+
+      function updatePreviewText() {
+        var n = clampNights(nightsInput.value);
+        var stay = computeStayUntilTaipei(n, Date.now());
+        staffPreview.textContent = "有効期限（台湾時間）：" + stay.label + " まで（" + n + "泊）";
+      }
+
+      function openStaffModal() {
+        nightsInput.value = String(currentNights);
+        updatePreviewText();
+        staffModal.hidden = false;
+        setTimeout(function () {
+          nightsInput.focus();
+          nightsInput.select();
+        }, 30);
+      }
+
+      function closeStaffModal() {
+        staffModal.hidden = true;
+      }
+
+      var lastLogoTapAt = 0;
+      logoTrigger.addEventListener("pointerup", function (event) {
+        if (event.button && event.button !== 0) return;
+        var now = Date.now();
+        if (now - lastLogoTapAt <= 450) {
+          lastLogoTapAt = 0;
+          event.preventDefault();
+          openStaffModal();
+        } else {
+          lastLogoTapAt = now;
+        }
       });
-    }
+
+      nightsInput.addEventListener("input", updatePreviewText);
+
+      staffForm.addEventListener("submit", function (event) {
+        event.preventDefault();
+        var chosen = clampNights(nightsInput.value);
+        updateQrForNights(chosen);
+        scheduleAutoReset();
+        closeStaffModal();
+      });
+
+      staffModal.addEventListener("click", function (event) {
+        if (event.target && event.target.hasAttribute("data-close-staff-modal")) {
+          closeStaffModal();
+        }
+      });
+
+      document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape" && !staffModal.hidden) {
+          closeStaffModal();
+        }
+      });
+
+      // Keep default QR date fresh across midnight in Asia/Taipei
+      function refreshIfDayChanged() {
+        var todayKey = getTaipeiDayKey(Date.now());
+        if (todayKey !== lastRenderedDayKey) {
+          updateQrForNights(currentNights);
+        }
+      }
+
+      document.addEventListener("visibilitychange", function () {
+        if (!document.hidden) refreshIfDayChanged();
+      });
+      setInterval(refreshIfDayChanged, 60 * 1000);
+
+      // Initial render: default 2-night QR for today
+      updateQrForNights(DEFAULT_NIGHTS);
+
+      if ("serviceWorker" in navigator) {
+        window.addEventListener("load", function () {
+          navigator.serviceWorker.register("./sw.js").catch(function () {});
+        });
+      }
+    })();
   </script>
 </body>
 </html>

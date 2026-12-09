@@ -4,6 +4,7 @@
   const STORAGE_LANG_KEY = "hamuya_guide_lang";
   const STORAGE_AUTH_KEY = "hamuya_guide_auth_at";
   const STORAGE_AUTH_TYPE_KEY = "hamuya_auth_type";
+  const STORAGE_STAY_UNTIL_KEY = "hamuya_stay_until";
   const STORAGE_PROMO_USED_KEY = "hamuya_promo_used";
   const STORAGE_PROMO_SOURCE_KEY = "hamuya_promo_source";
   const STORAGE_PROMO_TRACKED_KEY = "hamuya_ga_promo_start_sent";
@@ -24,6 +25,10 @@
   ]);
   const HAMUYA_COORDS = { lat: 22.995461, lng: 120.204605 };
   const AUTH_TTL_MS = 72 * 60 * 60 * 1000; // 72 hours (3 days)
+  const STAY_GRACE_TTL_MS = 72 * 60 * 60 * 1000; // 72 hours post-checkout grace period
+  const STAY_TOKEN_PARAM_KEY = "g";
+  const STAY_TOKEN_SALT = "hamuya-tainan-2026-stay-v1";
+  const STAY_TOKEN_XOR_MASK = 0x5A3C96E1;
   const GUEST_PARAM_KEY = "guest";
   const GUEST_PARAM_VALUE = "hamuya";
   const PROMO_PARAM_KEY = "promo";
@@ -144,6 +149,8 @@
       authDesc: "はむ家にご宿泊のゲスト専用ページです。館内に掲示されているQRコードをスキャンしてご利用ください。",
       authPromoExpiredTitle: "72時間のお試し期間が終了しました。",
       authPromoExpiredDesc: "はむ家の台南ローカルガイドはいかがでしたか？\nこちらは、はむ家にご宿泊のゲスト向けのガイドです。\n台南に遊びに来るときは、ぜひはむ家にも泊まりに来てくださいね！",
+      authGuestExpiredTitle: "ご宿泊ありがとうございました！",
+      authGuestExpiredDesc: "台南での滞在はいかがでしたか？\n宿泊ゲスト向けローカルガイドの利用期間が終了しました。\nまた台南でお会いできるのを楽しみにお待ちしています！",
       authPromoSiteBtn: "はむ家公式サイト ↗",
       authPromoBookingBtn: "空室・料金を見る ↗",
       authValidity: "※ QRコードをスキャンすると、そのまま3日間（72時間）ご利用いただけます",
@@ -245,6 +252,8 @@
       authDesc: "此頁面為哈木家住客專屬指南。請掃描館內張貼的 QR Code 即可開啟使用。",
       authPromoExpiredTitle: "72小時體驗時間已結束。",
       authPromoExpiredDesc: "喜歡哈木家的台南在地指南嗎？\n這是專為入住哈木家的房客準備的在地指南。\n下次來台南玩的時候，歡迎也來哈木家住一晚喔！",
+      authGuestExpiredTitle: "感謝您的入住！",
+      authGuestExpiredDesc: "在台南的旅程還愉快嗎？\n住客專屬在地指南的使用期限已結束。\n期待下次再於台南與您相見！",
       authPromoSiteBtn: "哈木家官方網站 ↗",
       authPromoBookingBtn: "查看空房與房價 ↗",
       authValidity: "※ 掃描後即可直接使用 3 天（72 小時）",
@@ -350,6 +359,8 @@
       authDesc: "This guide is exclusively for Hamuya Guesthouse guests. Please scan the QR code posted inside the guesthouse to unlock.",
       authPromoExpiredTitle: "Your 72-Hour Free Trial Has Ended.",
       authPromoExpiredDesc: "Hope you enjoyed Hamuya’s Tainan Local Guide!\nThis guide is exclusively for guests staying at Hamuya.\nNext time you visit Tainan, we’d love to welcome you at Hamuya!",
+      authGuestExpiredTitle: "Thank You for Staying with Us!",
+      authGuestExpiredDesc: "We hope you had a wonderful time in Tainan!\nYour guest access to the local guide has ended.\nWe look forward to welcoming you back to Tainan again!",
       authPromoSiteBtn: "Hamuya Official Website ↗",
       authPromoBookingBtn: "Check Availability & Rates ↗",
       authValidity: "Once scanned, access stays unlocked for 3 days (72 hours).",
@@ -455,6 +466,8 @@
       authDesc: "하무야 투숙객 전용 안내 페이지입니다. 숙소 내부에 게시된 QR 코드를 스캔하여 이용해 주세요.",
       authPromoExpiredTitle: "72시간 무료 체험 기간이 종료되었습니다.",
       authPromoExpiredDesc: "하무야의 타이난 로컬 가이드는 어떠셨나요?\n이 가이드는 하무야에 숙박하시는 게스트를 위한 안내입니다.\n타이난에 놀러 오실 때 꼭 하무야에도 머물러 주세요!",
+      authGuestExpiredTitle: "숙박해 주셔서 감사합니다!",
+      authGuestExpiredDesc: "타이난에서의 여행은 즐거우셨나요?\n투숙객 전용 로컬 가이드 이용 기간이 종료되었습니다.\n다음에 또 타이난에서 만나기를 기다리고 있겠습니다!",
       authPromoSiteBtn: "하무야 공식 웹사이트 ↗",
       authPromoBookingBtn: "빈방 및 요금 보기 ↗",
       authValidity: "※ QR 코드를 스캔하면 3일간(72시간) 바로 이용하실 수 있습니다.",
@@ -468,8 +481,10 @@
     isAuthenticated: initialAuth.authenticated,
     authAt: initialAuth.authAt,
     authType: initialAuth.authType,
+    stayUntil: initialAuth.stayUntil || null,
     promoSource: initialAuth.promoSource || getStoredPromoSource(),
     promoExpired: initialAuth.promoExpired,
+    guestExpired: Boolean(initialAuth.guestExpired),
     spotsLoaded: false,
     spots: [],
     loadError: false,
@@ -579,8 +594,121 @@
     guestNoteDoneClose: document.getElementById("guest-note-done-close"),
   };
 
+  // Restricted mode applies to both promo trial users and checked-out guests in the 72h grace period
   function isPromoAccess() {
-    return state.authType === "promo";
+    return state.authType === "promo" || state.authType === "guest_grace";
+  }
+
+  function fnv1a32(str, seed) {
+    let h = seed >>> 0;
+    for (let i = 0; i < str.length; i += 1) {
+      h ^= str.charCodeAt(i);
+      h = Math.imul(h, 0x01000193) >>> 0;
+    }
+    h ^= h >>> 16;
+    h = Math.imul(h, 0x85EBCA6B) >>> 0;
+    h ^= h >>> 13;
+    h = Math.imul(h, 0xC2B2AE35) >>> 0;
+    h ^= h >>> 16;
+    return h >>> 0;
+  }
+
+  function decodeStayToken(token, now = Date.now()) {
+    if (typeof token !== "string" || !/^[A-Za-z0-9_-]{12}$/.test(token)) return null;
+    try {
+      const b64 = token.replace(/-/g, "+").replace(/_/g, "/");
+      const bin = atob(b64);
+      if (bin.length !== 9) return null;
+      const bytes = new Uint8Array(9);
+      for (let i = 0; i < 9; i += 1) bytes[i] = bin.charCodeAt(i);
+
+      const masked =
+        ((bytes[0] << 24) | (bytes[1] << 16) | (bytes[2] << 8) | bytes[3]) >>> 0;
+      const stayUntilSec = (masked ^ STAY_TOKEN_XOR_MASK) >>> 0;
+
+      const macA = fnv1a32(`${STAY_TOKEN_SALT}:${stayUntilSec}:a`, 0x811C9DC5);
+      const macB = fnv1a32(`${stayUntilSec}:${STAY_TOKEN_SALT}:b`, 0x9E3779B1);
+      const expected = [
+        (macA >>> 24) & 0xFF,
+        (macA >>> 16) & 0xFF,
+        (macA >>> 8) & 0xFF,
+        macA & 0xFF,
+        (macB >>> 24) & 0xFF,
+      ];
+      let diff = 0;
+      for (let j = 0; j < 5; j += 1) {
+        diff |= bytes[4 + j] ^ expected[j];
+      }
+      if (diff !== 0) return null;
+
+      const nowSec = Math.floor(now / 1000);
+      if (stayUntilSec < 1700000000 || stayUntilSec > nowSec + 100 * 86400) {
+        return null;
+      }
+      return stayUntilSec * 1000 + 999;
+    } catch {
+      return null;
+    }
+  }
+
+  function getStoredStayUntil() {
+    try {
+      const raw = localStorage.getItem(STORAGE_STAY_UNTIL_KEY);
+      if (!raw) return null;
+      const val = Number.parseInt(raw, 10);
+      return Number.isFinite(val) && val > 1700000000000 ? val : null;
+    } catch {
+      return null;
+    }
+  }
+
+  function saveStaySession(stayUntilMs, now = Date.now()) {
+    try {
+      localStorage.setItem(STORAGE_STAY_UNTIL_KEY, String(stayUntilMs));
+      localStorage.setItem(STORAGE_AUTH_KEY, String(now));
+      localStorage.setItem(STORAGE_AUTH_TYPE_KEY, "guest_stay");
+    } catch {
+      // Ignore storage errors in private mode; session stays active in memory
+    }
+  }
+
+  function clearStoredStayUntil() {
+    try {
+      localStorage.removeItem(STORAGE_STAY_UNTIL_KEY);
+    } catch {
+      // Ignore storage errors
+    }
+  }
+
+  function evaluateStaySession(stayUntilMs, now = Date.now()) {
+    if (now <= stayUntilMs) {
+      return {
+        stage: "stay",
+        authenticated: true,
+        authType: "guest",
+        stayUntil: stayUntilMs,
+        promoExpired: false,
+        guestExpired: false,
+      };
+    }
+    if (now <= stayUntilMs + STAY_GRACE_TTL_MS) {
+      return {
+        stage: "grace",
+        authenticated: true,
+        authType: "guest_grace",
+        stayUntil: stayUntilMs,
+        promoExpired: false,
+        guestExpired: false,
+      };
+    }
+    return {
+      stage: "expired",
+      authenticated: false,
+      authType: null,
+      stayUntil: stayUntilMs,
+      promoExpired: false,
+      guestExpired: true,
+    };
   }
 
   function isValidAuthTimestamp(authAt, now = Date.now()) {
@@ -689,7 +817,7 @@
     try {
       const url = new URL(window.location.href);
       let changed = false;
-      for (const key of [GUEST_PARAM_KEY, PROMO_PARAM_KEY, "src", "utm_source"]) {
+      for (const key of [STAY_TOKEN_PARAM_KEY, GUEST_PARAM_KEY, PROMO_PARAM_KEY, "src", "utm_source"]) {
         if (url.searchParams.has(key)) {
           url.searchParams.delete(key);
           changed = true;
@@ -706,32 +834,73 @@
   function resolveInitialAuth(now = Date.now()) {
     try {
       const params = new URLSearchParams(window.location.search);
-      // 1. In-house fixed QR (?guest=hamuya) always unlocks / overwrites
+      // 1. Dynamic stay-length QR (?g=<signed_token>) unlocks / overwrites with 3-stage control
+      if (params.has(STAY_TOKEN_PARAM_KEY)) {
+        const stayUntilMs = decodeStayToken(params.get(STAY_TOKEN_PARAM_KEY), now);
+        stripAuthParamsFromUrl();
+        if (stayUntilMs !== null) {
+          saveStaySession(stayUntilMs, now);
+          const evaluated = evaluateStaySession(stayUntilMs, now);
+          return {
+            authenticated: evaluated.authenticated,
+            authAt: evaluated.authenticated ? now : null,
+            authType: evaluated.authType,
+            stayUntil: stayUntilMs,
+            promoSource: null,
+            promoExpired: false,
+            guestExpired: evaluated.guestExpired,
+            justStartedGuest: evaluated.authenticated,
+            justStartedPromo: false,
+          };
+        }
+      }
+      // 2. Legacy in-house fixed QR (?guest=hamuya) always unlocks / overwrites
       if (params.get(GUEST_PARAM_KEY) === GUEST_PARAM_VALUE) {
+        clearStoredStayUntil();
         saveAuthSession("guest", now);
         stripAuthParamsFromUrl();
         return {
           authenticated: true,
           authAt: now,
           authType: "guest",
+          stayUntil: null,
           promoSource: null,
           promoExpired: false,
+          guestExpired: false,
           justStartedGuest: true,
           justStartedPromo: false,
         };
       }
-      // 2. Promo link (?promo=tainan2026) unlocks once per device for 72h
+      // 3. Promo link (?promo=tainan2026) unlocks once per device for 72h
       if (params.get(PROMO_PARAM_KEY) === PROMO_PARAM_VALUE) {
         const detectedSource = detectPromoSource(params);
         stripAuthParamsFromUrl();
+        const existingStayUntil = getStoredStayUntil();
+        if (existingStayUntil !== null) {
+          const stayEval = evaluateStaySession(existingStayUntil, now);
+          if (stayEval.authenticated) {
+            return {
+              authenticated: true,
+              authAt: now,
+              authType: stayEval.authType,
+              stayUntil: existingStayUntil,
+              promoSource: null,
+              promoExpired: false,
+              guestExpired: false,
+            };
+          }
+        }
         if (!hasPromoUsed()) {
+          clearStoredStayUntil();
           saveAuthSession("promo", now, detectedSource);
           return {
             authenticated: true,
             authAt: now,
             authType: "promo",
+            stayUntil: null,
             promoSource: detectedSource,
             promoExpired: false,
+            guestExpired: false,
             justStartedGuest: false,
             justStartedPromo: true,
           };
@@ -744,20 +913,37 @@
             authenticated: true,
             authAt: existingAt,
             authType: getStoredAuthType(),
+            stayUntil: null,
             promoSource: storedSource,
             promoExpired: false,
+            guestExpired: false,
           };
         }
         return {
           authenticated: false,
           authAt: null,
           authType: null,
+          stayUntil: null,
           promoSource: storedSource,
           promoExpired: true,
+          guestExpired: false,
         };
       }
     } catch {
       // Fall through to stored session check
+    }
+    const storedStayUntil = getStoredStayUntil();
+    if (storedStayUntil !== null) {
+      const stayEval = evaluateStaySession(storedStayUntil, now);
+      return {
+        authenticated: stayEval.authenticated,
+        authAt: stayEval.authenticated ? now : null,
+        authType: stayEval.authType,
+        stayUntil: storedStayUntil,
+        promoSource: null,
+        promoExpired: false,
+        guestExpired: stayEval.guestExpired,
+      };
     }
     const storedAt = getValidStoredAuthAt(now);
     const storedSource = getStoredPromoSource();
@@ -767,22 +953,60 @@
         authenticated: true,
         authAt: storedAt,
         authType: storedType,
+        stayUntil: null,
         promoSource: storedType === "promo" ? (storedSource || "qr_direct") : null,
         promoExpired: false,
+        guestExpired: false,
       };
     }
     return {
       authenticated: false,
       authAt: null,
       authType: null,
+      stayUntil: null,
       promoSource: storedSource,
       promoExpired: hasPromoUsed(),
+      guestExpired: false,
     };
   }
 
   function checkAuthExpiration() {
     if (!state.isAuthenticated) return;
     const now = Date.now();
+
+    // 3-stage stay session check (?g=<token>)
+    const activeStayUntil = state.stayUntil !== null ? state.stayUntil : getStoredStayUntil();
+    if (activeStayUntil !== null) {
+      const evaluated = evaluateStaySession(activeStayUntil, now);
+      if (!evaluated.authenticated) {
+        state.isAuthenticated = false;
+        state.authAt = null;
+        state.authType = null;
+        state.guestExpired = true;
+        state.promoExpired = false;
+        if (state.modalSpotId && !dom.pointModal.hidden) {
+          closePointModal();
+        }
+        if (state.noteModalSpotId && dom.guestNoteModal && !dom.guestNoteModal.hidden) {
+          closeGuestNoteModal();
+        }
+        render();
+        return;
+      }
+      if (state.authType !== evaluated.authType) {
+        state.authType = evaluated.authType;
+        if (evaluated.authType === "guest_grace") {
+          state.viewMode = "list";
+          if (state.noteModalSpotId && dom.guestNoteModal && !dom.guestNoteModal.hidden) {
+            closeGuestNoteModal();
+          }
+        }
+        render();
+      }
+      return;
+    }
+
+    // Legacy fixed-QR / promo 72h TTL check
     const storedAt = getValidStoredAuthAt(now);
     const activeAt = storedAt !== null ? storedAt : state.authAt;
     if (!isValidAuthTimestamp(activeAt, now)) {
@@ -791,8 +1015,12 @@
       state.authAt = null;
       state.authType = null;
       state.promoExpired = wasPromo || hasPromoUsed();
+      state.guestExpired = false;
       if (state.modalSpotId && !dom.pointModal.hidden) {
         closePointModal();
+      }
+      if (state.noteModalSpotId && dom.guestNoteModal && !dom.guestNoteModal.hidden) {
+        closeGuestNoteModal();
       }
       render();
     }
@@ -2073,8 +2301,15 @@
       btn.setAttribute("aria-selected", String(isSelected));
     });
 
-    // Lock screen localization & visibility (Pattern A: promo expired / Pattern B: unauthenticated)
-    if (state.promoExpired) {
+    // Lock screen localization & visibility (Pattern A: guest stay ended / Pattern B: promo expired / Pattern C: unauthenticated)
+    if (state.guestExpired) {
+      dom.authTitle.textContent = t.authGuestExpiredTitle;
+      dom.authDesc.textContent = t.authGuestExpiredDesc;
+      dom.authValidity.hidden = true;
+      if (dom.authPromoActions) dom.authPromoActions.hidden = false;
+      if (dom.authSiteBtn) dom.authSiteBtn.textContent = t.authPromoSiteBtn;
+      if (dom.authBookingBtn) dom.authBookingBtn.textContent = t.authPromoBookingBtn;
+    } else if (state.promoExpired) {
       dom.authTitle.textContent = t.authPromoExpiredTitle;
       dom.authDesc.textContent = t.authPromoExpiredDesc;
       dom.authValidity.hidden = true;
@@ -2302,7 +2537,11 @@
     if (dom.authSiteBtn) {
       dom.authSiteBtn.addEventListener("click", () => {
         trackEvent("click_official_site", {
-          source_screen: state.promoExpired ? "promo_expired" : "auth_gate",
+          source_screen: state.guestExpired
+            ? "guest_expired"
+            : state.promoExpired
+              ? "promo_expired"
+              : "auth_gate",
           auth_type: state.authType || "none",
           lang: state.lang,
         });
@@ -2312,7 +2551,11 @@
     if (dom.authBookingBtn) {
       dom.authBookingBtn.addEventListener("click", () => {
         trackEvent("click_booking", {
-          source_screen: state.promoExpired ? "promo_expired" : "auth_gate",
+          source_screen: state.guestExpired
+            ? "guest_expired"
+            : state.promoExpired
+              ? "promo_expired"
+              : "auth_gate",
           auth_type: state.authType || "none",
           lang: state.lang,
         });
