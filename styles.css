@@ -1303,13 +1303,18 @@ a {
   position: fixed;
   inset: 0;
   z-index: 110;
+  height: 100vh;
+  height: 100dvh;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
   display: flex;
-  align-items: flex-end;
+  align-items: flex-start;
   justify-content: center;
+  padding: calc(env(safe-area-inset-top, 0px) + 16px) 12px calc(env(safe-area-inset-bottom, 0px) + 40px);
 }
 
 .note-modal-backdrop {
-  position: absolute;
+  position: fixed;
   inset: 0;
   background: rgba(25, 18, 14, 0.6);
 }
@@ -1318,16 +1323,15 @@ a {
   position: relative;
   z-index: 1;
   width: 100%;
-  max-width: 520px;
-  max-height: 92dvh;
+  max-width: 500px;
+  margin: 0 auto;
   background: #FFFFFF;
-  border-radius: 22px 22px 0 0;
-  padding: 18px 18px calc(20px + env(safe-area-inset-bottom, 0px));
+  border-radius: 18px;
+  padding: 16px 16px 18px;
   display: flex;
   flex-direction: column;
-  gap: 14px;
-  box-shadow: 0 -8px 32px rgba(0, 0, 0, 0.22);
-  overflow-y: auto;
+  gap: 11px;
+  box-shadow: 0 10px 32px rgba(0, 0, 0, 0.24);
 }
 
 .note-modal-head {
@@ -1385,23 +1389,23 @@ a {
 .note-form {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 10px;
 }
 
 .note-form-prompt {
   margin: 0;
-  font-size: 0.84rem;
-  line-height: 1.55;
+  font-size: 0.82rem;
+  line-height: 1.5;
   color: var(--text-secondary);
   background: #FAF6F0;
   border-radius: 10px;
-  padding: 9px 11px;
+  padding: 8px 10px;
 }
 
 .note-field {
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 4px;
 }
 
 .note-label-row {
@@ -1431,19 +1435,19 @@ a {
 .note-textarea {
   width: 100%;
   font-family: inherit;
-  font-size: 0.94rem;
+  font-size: 16px;
   color: var(--text-primary);
   background: #FFFDF9;
   border: 1.5px solid #DFD3C3;
   border-radius: 11px;
-  padding: 10px 12px;
+  padding: 9px 11px;
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .note-textarea {
   resize: vertical;
-  min-height: 98px;
-  line-height: 1.55;
+  min-height: 82px;
+  line-height: 1.5;
 }
 
 .note-input:focus,
@@ -1503,13 +1507,13 @@ a {
 
 @media (min-width: 600px) {
   .note-modal {
-    align-items: center;
-    padding: 20px;
+    align-items: flex-start;
+    padding: 48px 20px 40px;
   }
 
   .note-modal-sheet {
     border-radius: 20px;
-    padding: 22px;
+    padding: 20px 22px 22px;
   }
 }
 

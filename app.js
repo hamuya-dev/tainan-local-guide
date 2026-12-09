@@ -1756,7 +1756,10 @@
     renderGuestNoteModalTexts(spot);
     dom.guestNoteModal.hidden = false;
     document.body.style.overflow = "hidden";
-    dom.guestNoteComment.focus();
+    dom.guestNoteModal.scrollTop = 0;
+    window.requestAnimationFrame(() => {
+      if (dom.guestNoteModal) dom.guestNoteModal.scrollTop = 0;
+    });
 
     trackEvent("guest_note_open", {
       spot_id: spot.id,
