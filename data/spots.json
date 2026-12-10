@@ -3890,5 +3890,42 @@
       "ko": ""
     },
     "is_active": true
+  },
+  {
+    "id": "li-mama-minzu-guoshao-old-shop",
+    "category": "local_food",
+    "time_slots": [
+      "lunch",
+      "dinner"
+    ],
+    "distance": "walk_5",
+    "name": {
+      "zh": "李媽媽民族鍋燒老店",
+      "ja": "李媽媽民族鍋燒老店（リーマーマー ミンズー グオシャオラオディエン）",
+      "en": "Li Mama Minzu Guoshao Old Shop",
+      "ko": "리마마 민쭈 궈샤오 라오뎬 (李媽媽民族鍋燒老店)"
+    },
+    "owner_note": {
+      "ja": "はむ家から歩いてすぐ、60年以上の歴史を持つ鍋焼き意麺の老舗。看板の鍋燒意麵はもちろん美味しいですが、実は香り豊かな黄ニラ入りの水餃子（韭黃水餃）が絶品と評判です。ひとりでも気軽に入りやすく、ランチにも夕食にもおすすめ（木曜定休）。",
+      "zh": "從哈木家走路一下就到、飄香超過60年的鍋燒意麵老店。招牌鍋燒意麵湯頭鮮美很好吃，但店裡的韭黃水餃其實也超受好評，香甜多汁必點！一個人來用餐也很自在，午餐晚餐都合適（週四公休）。",
+      "en": "A historic eatery just a short walk from Hamuya, famous for over 60 years of pot-boiled noodles (Guoshao Yi-mian). While the noodles are delicious, their juicy yellow chive dumplings are a hidden favorite with rave reviews. Solo-friendly and great for lunch or dinner (closed Thursdays).",
+      "ko": "하무야에서 걸어서 금방 갈 수 있는 60년 이상 된 궈샤오이몐(냄비 이면) 노포입니다. 대표 메뉴인 이면도 맛있지만, 사실 향긋하고 육즙 가득한 황부추 물만두가 숨은 인기 메뉴로 호평받고 있어요. 혼자서도 부담 없이 들르기 좋으며 점심과 저녁 모두 추천합니다(목요일 휴무)."
+    },
+    "point_and_order": {
+      "zh": "請問要一份鍋燒意麵和一份韭黃水餃，內用，謝謝！",
+      "ja": "鍋燒意麵（鍋焼き意麺）を1つと、韭黃水餃（黄ニラ水餃子）を1人前、店内でお願いします！",
+      "en": "One Guoshao Yi-mian (pot-boiled noodles) and one order of yellow chive dumplings for dine-in, please!",
+      "ko": "궈샤오이몐(냄비 이면) 하나랑 황부추 물만두 하나 주세요. 먹고 갈게요!"
+    },
+    "google_maps_url": "https://maps.app.goo.gl/Rda7Q9zucfVG9HtB8",
+    "lat": 22.997203,
+    "lng": 120.204282,
+    "blog_url": {
+      "ja": "",
+      "zh": "",
+      "en": "",
+      "ko": ""
+    },
+    "is_active": true
   }
 ]
