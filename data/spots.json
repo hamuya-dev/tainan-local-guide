@@ -3927,5 +3927,78 @@
       "ko": ""
     },
     "is_active": true
+  },
+  {
+    "id": "shijingjiu-beef-soup",
+    "category": "local_food",
+    "time_slots": [
+      "dinner"
+    ],
+    "distance": "walk_5",
+    "name": {
+      "zh": "石精臼牛肉湯",
+      "ja": "石精臼牛肉湯（シージンジョウ ニョウロウタン）",
+      "en": "Shijingjiu Beef Soup",
+      "ko": "스징주 우육탕 (石精臼牛肉湯)"
+    },
+    "owner_note": {
+      "ja": "台南に来たばかりの頃、地元の台南人の友達が「ここは美味しいよ」と連れて行ってくれた思い出の老舗牛肉湯。はむ家から歩いてすぐの赤崁樓エリアにあり、夕方17時から夜にかけて営業しています。さっぱりしつつ旨みたっぷりの牛肉スープに、肉燥飯（ルーローハン）を合わせるのが定番です（月曜定休）。",
+      "zh": "剛來台南時，在地台南朋友大力推薦「這家很好吃」帶我來的老字號牛肉湯。就在哈木家附近、赤崁樓一帶，從傍晚5點營業到晚上。清甜鮮美的溫體牛肉湯配上一碗肉燥飯是經典組合，晚餐來一碗剛剛好（週一公休）。",
+      "en": "A memorable local beef soup institution that a Tainan friend took me to right after I moved here, saying 'this place is really good.' Located just a short walk from Hamuya near Chihkan Tower, it opens from 5 PM into the evening. Pair the fresh, flavorful beef soup with a bowl of braised pork rice for a classic Tainan dinner (closed Mondays).",
+      "ko": "타이난에 막 왔을 때 현지 타이난 친구가 '여긴 정말 맛있다'며 데려가 준 추억의 노포 우육탕집입니다. 하무야에서 걸어서 금방인 적감루 근처에 있으며, 오후 5시부터 저녁 시간대에 영업해요. 담백하고 깊은 맛의 소고기 국물에 루러우판(고기덮밥)을 곁들여 먹는 것이 정석입니다(월요일 휴무)."
+    },
+    "point_and_order": {
+      "zh": "老闆，我要一碗牛肉湯（小）和一碗肉燥飯，內用，謝謝！",
+      "ja": "牛肉湯（小）を1杯と、肉燥飯を1杯、店内でお願いします！",
+      "en": "One small beef soup and one bowl of braised pork rice for dine-in, please!",
+      "ko": "우육탕(소) 한 그릇이랑 루러우판 한 그릇 주세요. 먹고 갈게요!"
+    },
+    "google_maps_url": "https://maps.app.goo.gl/DKZRYgroNcqwUKd58",
+    "lat": 22.997393,
+    "lng": 120.201385,
+    "blog_url": {
+      "ja": "",
+      "zh": "",
+      "en": "",
+      "ko": ""
+    },
+    "is_active": true
+  },
+  {
+    "id": "fuji-bawan-tainan",
+    "category": "local_food",
+    "time_slots": [
+      "morning",
+      "lunch"
+    ],
+    "distance": "walk_15",
+    "name": {
+      "zh": "福記肉圓",
+      "ja": "福記肉圓（フージー バーワン）",
+      "en": "Fuji Ba-wan",
+      "ko": "푸지 바완 (福記肉圓)"
+    },
+    "owner_note": {
+      "ja": "台南に来たばかりの頃に出会った、自分にとって「台南の第一歩」とも言える思い出の老舗。揚げずに蒸して作る台南スタイルの肉圓（バーワン）は、もちもちの皮とジューシーな豚肉に甘めの特製タレが絡んで絶品です。朝6時半から開いているので朝ごはんやランチにぴったりで、セルフサービスの無料スープもぜひ一緒にどうぞ。",
+      "zh": "剛來到台南時就造訪過、對我來說宛如「台南第一步」的懷念老店。台南道地的清蒸肉圓，外皮軟嫩Q彈、內餡紮實多汁，淋上微甜特製醬汁超對味。早上6點半就開始營業，很適合當早餐或午餐，也別忘了自取一碗免費的大骨清湯配著喝。",
+      "en": "A memorable local favorite that felt like my very 'first step in Tainan' when I first arrived. Unlike the fried version, Tainan-style steamed ba-wan features a soft, chewy skin filled with juicy pork and topped with a savory-sweet sauce. Open from 6:30 AM, it's great for breakfast or lunch—don't forget to grab a free bowl of self-serve pork bone broth.",
+      "ko": "타이난에 막 왔을 때 처음 만났던, 저에게 '타이난의 첫걸음' 같은 추억의 노포입니다. 튀기지 않고 쪄내는 타이난식 바완(육원)은 쫄깃하고 부드러운 피와 육즙 가득한 돼지고기에 달콤짭짤한 특제 소스가 어우러져 일품이에요. 아침 6시 반부터 열어 아침이나 점심으로 좋고, 셀프 무료 사골 육수도 꼭 함께 드셔보세요."
+    },
+    "point_and_order": {
+      "zh": "老闆，我要一份肉圓，內用，謝謝！",
+      "ja": "肉圓（バーワン）を1人前、店内でお願いします！",
+      "en": "One order of steamed ba-wan for dine-in, please!",
+      "ko": "바완(육원) 1인분 주세요. 먹고 갈게요!"
+    },
+    "google_maps_url": "https://maps.app.goo.gl/HBZrGmE74zTuU2H57",
+    "lat": 22.989095,
+    "lng": 120.203776,
+    "blog_url": {
+      "ja": "",
+      "zh": "",
+      "en": "",
+      "ko": ""
+    },
+    "is_active": true
   }
 ]
