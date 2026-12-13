@@ -4000,5 +4000,42 @@
       "ko": ""
     },
     "is_active": true
+  },
+  {
+    "id": "songcun-smoked-luwei-chihkan",
+    "category": "local_food",
+    "time_slots": [
+      "lunch",
+      "dinner"
+    ],
+    "distance": "walk_5",
+    "name": {
+      "zh": "松村煙熏滷味 赤崁店",
+      "ja": "松村煙熏滷味 赤崁店（ソンツン イェンシュン ルーウェイ）",
+      "en": "Songcun Smoked Luwei (Chihkan)",
+      "ko": "쑹춘 훈제 루웨이 적감점 (松村煙熏滷味 赤崁店)"
+    },
+    "owner_note": {
+      "ja": "赤崁樓のすぐ近く、はむ家から歩いてすぐの燻製ルーウェイ（台湾風煮込みおつまみ）の名店。香ばしい燻製の風味が効いた鴨の手羽先や豆腐、煮卵などはビールのアテにピッタリです！テイクアウト専門で、遅い時間になると人気メニューからどんどん売り切れてしまうので、早めの時間帯に買いに行くのがおすすめ（月曜定休・11:00〜19:30）。",
+      "zh": "就在赤崁樓旁、從哈木家走路一下就到的台南超人氣煙燻滷味老店。帶著迷人煙燻香氣的鴨翅、百頁豆腐、滷蛋等都是超讚的下酒菜，買回哈木家配啤酒剛剛好！外帶專門店，熱門品項很容易提早賣完，建議早點去買才不會撲空（週一公休，11:00–19:30）。",
+      "en": "A famous smoked luwei (Taiwanese braised snacks) shop right next to Chihkan Tower, just a short walk from Hamuya. Their aromatic smoked duck wings, tofu, and eggs pair wonderfully with beer—perfect for takeaway! Popular items sell out fast, so it's best to go early (closed Mondays, 11:00–19:30).",
+      "ko": "적감루 바로 옆, 하무야에서 걸어서 금방 갈 수 있는 타이난 대표 훈제 루웨이(대만식 조림 안주) 맛집입니다. 은은한 훈제 향이 배어든 오리 날개, 두부, 달걀 등은 맥주 안주로 정말 찰떡궁합이에요! 포장 전문점이며 인기 메뉴는 금방 품절되니 일찍 방문하는 것을 추천합니다(월요일 휴무, 11:00~19:30)."
+    },
+    "point_and_order": {
+      "zh": "請問有推薦配啤酒的滷味嗎？我要外帶，謝謝！",
+      "ja": "ビールに合うおすすめのルーウェイはありますか？持ち帰りでお願いします！",
+      "en": "What smoked luwei do you recommend to go with beer? Takeaway, please!",
+      "ko": "맥주랑 잘 어울리는 추천 루웨이 있나요? 포장해 주세요!"
+    },
+    "google_maps_url": "https://maps.app.goo.gl/eygq7PAw8kKpPiSDA",
+    "lat": 22.996607,
+    "lng": 120.202839,
+    "blog_url": {
+      "ja": "",
+      "zh": "",
+      "en": "",
+      "ko": ""
+    },
+    "is_active": true
   }
 ]
